@@ -19,6 +19,22 @@ export function syncServerSubscription(force = false): Promise<boolean> {
     try {
       const { data, error } = await supabase.functions.invoke('sync-subscription', { body: {} });
       lastRun = Date.now();
+      if (__DEV__) {
+        if (error) {
+          const status = (error as { context?: { status?: number } }).context?.status;
+          let reason = error.message;
+          try {
+            const context = (error as { context?: Response }).context;
+            if (context && typeof context.clone === 'function') reason = JSON.stringify(await context.clone().json());
+          } catch {
+            /* no body */
+          }
+          console.warn('[sync-subscription]', status ?? 'no status', reason);
+        } else {
+          // "status" is what RevenueCat says right now: trial, active, grace or expired.
+          console.log('[sync-subscription]', JSON.stringify(data));
+        }
+      }
       return !error && Boolean(data && (data as { ok?: boolean }).ok);
     } catch {
       return false;
