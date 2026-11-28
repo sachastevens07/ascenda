@@ -1,5 +1,7 @@
 import bundled from '../../content/exercises/workoutx-ids.json';
 import { hasWrongDemo } from '@/lib/libraryOverrides';
+import { syncServerSubscription } from '@/lib/serverSubscription';
+import { getSubscriptionAccess } from '@/lib/subscription';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -164,9 +166,20 @@ async function fetchMedia(exerciseId: string): Promise<ExerciseMedia | null> {
   const request = (async () => {
     await acquireFetchSlot();
     try {
-      const { data, error } = await supabase.functions.invoke('exercise-media', {
+      let { data, error } = await supabase.functions.invoke('exercise-media', {
         body: { exerciseId },
       });
+      // 401 = the server thinks she has no plan. Its copy can lag just after a purchase, so
+      // refresh it from RevenueCat once and try again.
+      if (
+        error &&
+        (error as { context?: { status?: number } }).context?.status === 401 &&
+        getSubscriptionAccess().isPro
+      ) {
+        if (await syncServerSubscription()) {
+          ({ data, error } = await supabase.functions.invoke('exercise-media', { body: { exerciseId } }));
+        }
+      }
       if (error || !data || typeof data !== 'object') return null;
       const body = data as FunctionOk | FunctionFail;
       if (body.ok !== true) return null;

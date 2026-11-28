@@ -21,6 +21,7 @@ import { useAuth } from '@/lib/auth';
 import { billingReminderCopy, fillCopy } from '@/lib/copy';
 import { useDevTools } from '@/lib/devFlags';
 import { formatBillingDate } from '@/lib/progress';
+import { syncServerSubscription } from '@/lib/serverSubscription';
 import { Notifications } from '@/lib/restTimer';
 
 /** The entitlement identifier in the RevenueCat dashboard. */
@@ -411,6 +412,16 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   }, [isAvailable, productId]);
 
   const realStatus = useMemo(() => toStatus(info, catalog), [info, catalog]);
+
+  // Whenever her plan changes (opening the app, buying, restoring, renewing, expiring), make the
+  // server's copy match, so protected content unlocks or locks straight away.
+  const syncKey = userId && !isLoading
+    ? `${userId}:${realStatus.status}:${realStatus.expiresAt?.getTime() ?? ''}`
+    : null;
+  useEffect(() => {
+    if (!syncKey) return;
+    void syncServerSubscription(true);
+  }, [syncKey]);
   const trialReminderAt = realStatus.willRenew ? (realStatus.trialEndsAt?.getTime() ?? null) : null;
   const renewalReminderAt =
     realStatus.status === 'active' && realStatus.willRenew && realStatus.isAnnual

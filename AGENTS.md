@@ -760,7 +760,7 @@ New in v2.4:
 - `profiles`: add hide_macros (default false)
 
 Pricing (P1, C3):
-- `subscriptions`: user_id, entitlement, status ('trial' | 'active' | 'grace' | 'expired'), product_id, expires_at, updated_at; written only by the RevenueCat webhook Edge Function; read by RLS policies and Edge Functions
+- `subscriptions`: user_id, entitlement, status ('trial' | 'active' | 'grace' | 'expired'), product_id, expires_at, updated_at; written only by the RevenueCat webhook and the `sync-subscription` Edge Function (both read RevenueCat's REST API with the secret key; the app only asks sync-subscription to run, after a purchase, restore or plan change); read by RLS policies and Edge Functions
 - RevenueCat webhook secret stored as an Edge Function secret
 
 New in v2.5:

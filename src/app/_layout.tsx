@@ -179,6 +179,11 @@ function RootNavigator() {
     !subscription.isLoading &&
     !subscription.isPro &&
     !isUnlockedWithoutSubscription(pathname);
+  // 28 November 2026: the locked screen is covered (see the cover below) so its content never
+  // flashes, then taken off the stack, and the paywall opens over the screen she came from.
+  // It used to be swapped for the paywall with replace(), which showed the content first and
+  // could leave the locked screen underneath: closing the paywall landed back on it, which
+  // opened the paywall again, round and round until the app froze.
   const lastPaywallPath = useRef<string | null>(null);
   useEffect(() => {
     if (!blockedContent) {
@@ -188,7 +193,12 @@ function RootNavigator() {
     if (lastPaywallPath.current === pathname) return;
     lastPaywallPath.current = pathname;
     track('paywall_viewed', { reason: 'content' });
-    router.replace({ pathname: '/paywall', params: { reason: 'general' } } as Href);
+    if (router.canGoBack()) router.back();
+    else router.replace('/' as Href);
+    const frame = requestAnimationFrame(() =>
+      router.push({ pathname: '/paywall', params: { reason: 'general' } } as Href)
+    );
+    return () => cancelAnimationFrame(frame);
   }, [blockedContent, pathname]);
 
   if (isLoading || (session && profile.isLoading)) {
@@ -222,65 +232,31 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, title: '', headerBackTitle: 'Back' }}>
-      <Stack.Screen
-        name="paywall"
-        options={{
-          presentation: 'fullScreenModal',
-          gestureEnabled: true,
-          animation: 'slide_from_bottom',
-        }}
-      />
-      <Stack.Screen
-        name="refer"
-        options={{
-          presentation: 'fullScreenModal',
-          gestureEnabled: true,
-          animation: 'slide_from_bottom',
-        }}
-      />
-      <Stack.Screen name="r/[code]" />
-      {/* Legal and safety pages: reachable from the paywall and onboarding before she's onboarded. */}
-      <Stack.Screen
-        name="safety"
-        options={{
-          headerShown: true,
-          title: 'Safety and disclaimer',
-          headerBackTitle: 'Back',
-          headerTintColor: colours.brand,
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colours.bg },
-        }}
-      />
-      <Stack.Screen
-        name="terms"
-        options={{
-          headerShown: true,
-          title: 'Terms of use',
-          headerBackTitle: 'Back',
-          headerTintColor: colours.brand,
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colours.bg },
-        }}
-      />
-      <Stack.Screen
-        name="privacy"
-        options={{
-          headerShown: true,
-          title: 'Privacy policy',
-          headerBackTitle: 'Back',
-          headerTintColor: colours.brand,
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colours.bg },
-        }}
-      />
-      <Stack.Protected guard={!!session && isOnboarded && !needsDisclaimerGate}>
-        <Stack.Screen name="(tabs)" />
+    <View style={styles.root}>
+      <Stack screenOptions={{ headerShown: false, title: '', headerBackTitle: 'Back' }}>
         <Stack.Screen
-          name="library"
+          name="paywall"
+          options={{
+            presentation: 'fullScreenModal',
+            gestureEnabled: true,
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="refer"
+          options={{
+            presentation: 'fullScreenModal',
+            gestureEnabled: true,
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen name="r/[code]" />
+        {/* Legal and safety pages: reachable from the paywall and onboarding before she's onboarded. */}
+        <Stack.Screen
+          name="safety"
           options={{
             headerShown: true,
-            title: '',
+            title: 'Safety and disclaimer',
             headerBackTitle: 'Back',
             headerTintColor: colours.brand,
             headerShadowVisible: false,
@@ -288,10 +264,10 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
-          name="exercise/[id]"
+          name="terms"
           options={{
             headerShown: true,
-            title: '',
+            title: 'Terms of use',
             headerBackTitle: 'Back',
             headerTintColor: colours.brand,
             headerShadowVisible: false,
@@ -299,138 +275,178 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
-          name="session/[id]"
+          name="privacy"
           options={{
             headerShown: true,
-            title: '',
-            headerBackTitle: 'Home',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen
-          name="programme"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Profile',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen name="workouts" options={{ headerShown: false }} />
-        <Stack.Screen name="routines" options={{ headerShown: false }} />
-        <Stack.Screen name="singles" options={{ headerShown: false }} />
-        <Stack.Screen name="stretches" options={{ headerShown: false }} />
-        <Stack.Screen name="cardio" options={{ headerShown: false }} />
-        <Stack.Screen name="food" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="cook-camera"
-          options={{
-            headerShown: false,
-            contentStyle: { backgroundColor: '#000' },
-          }}
-        />
-        <Stack.Screen name="machines" options={{ headerShown: false }} />
-        <Stack.Screen name="paths" options={{ headerShown: false }} />
-        <Stack.Screen name="challenges" options={{ headerShown: false }} />
-        <Stack.Screen name="recap" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="build-session"
-          options={{
-            headerShown: true,
-            title: '',
+            title: 'Privacy policy',
             headerBackTitle: 'Back',
             headerTintColor: colours.brand,
             headerShadowVisible: false,
             headerStyle: { backgroundColor: colours.bg },
           }}
         />
-        <Stack.Screen
-          name="ask"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen
-          name="coach"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-            keyboardHandlingEnabled: false,
-          }}
-        />
-        <Stack.Screen
-          name="coach-preferences"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen name="learn" options={{ headerShown: false }} />
-        <Stack.Screen name="profile" options={{ headerShown: false }} />
-        <Stack.Screen name="history" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="photos-consent"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen
-          name="period-log-consent"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-        <Stack.Screen
-          name="photo-credits"
-          options={{
-            headerShown: true,
-            title: 'Photo credits',
-            headerBackTitle: 'Back',
-            headerTintColor: colours.brand,
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colours.bg },
-          }}
-        />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session && needsDisclaimerGate}>
-        <Stack.Screen name="accept-disclaimer" />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session && !needsDisclaimerGate}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="check-inbox" />
-        <Stack.Screen name="auth" />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={!!session && isOnboarded && !needsDisclaimerGate}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="library"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="exercise/[id]"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="session/[id]"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Home',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="programme"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Profile',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen name="workouts" options={{ headerShown: false }} />
+          <Stack.Screen name="routines" options={{ headerShown: false }} />
+          <Stack.Screen name="singles" options={{ headerShown: false }} />
+          <Stack.Screen name="stretches" options={{ headerShown: false }} />
+          <Stack.Screen name="cardio" options={{ headerShown: false }} />
+          <Stack.Screen name="food" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="cook-camera"
+            options={{
+              headerShown: false,
+              contentStyle: { backgroundColor: '#000' },
+            }}
+          />
+          <Stack.Screen name="machines" options={{ headerShown: false }} />
+          <Stack.Screen name="paths" options={{ headerShown: false }} />
+          <Stack.Screen name="challenges" options={{ headerShown: false }} />
+          <Stack.Screen name="recap" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="build-session"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="ask"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="coach"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+              keyboardHandlingEnabled: false,
+            }}
+          />
+          <Stack.Screen
+            name="coach-preferences"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen name="learn" options={{ headerShown: false }} />
+          <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="history" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="photos-consent"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="period-log-consent"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+          <Stack.Screen
+            name="photo-credits"
+            options={{
+              headerShown: true,
+              title: 'Photo credits',
+              headerBackTitle: 'Back',
+              headerTintColor: colours.brand,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colours.bg },
+            }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && needsDisclaimerGate}>
+          <Stack.Screen name="accept-disclaimer" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && !needsDisclaimerGate}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="check-inbox" />
+          <Stack.Screen name="auth" />
+        </Stack.Protected>
+      </Stack>
+      {/* Covers a locked screen for the moment it takes to remove it, so nothing shows. */}
+      {blockedContent ? (
+        <View pointerEvents="auto" style={[StyleSheet.absoluteFill, { backgroundColor: colours.bg }]} />
+      ) : null}
+    </View>
   );
 }
 
@@ -491,6 +507,9 @@ function ProfileError({ detail, onRetry }: { detail: string; onRetry: () => void
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   blank: {
     flex: 1,
   },
