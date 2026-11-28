@@ -715,8 +715,10 @@ const styles = StyleSheet.create({
   innerCard: { padding: 8 },
   toolCard: { padding: 14, gap: 12, borderWidth: StyleSheet.hairlineWidth },
   toolHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cardButton: { flex: 1 },
-  cardButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Full-width buttons stacked: side by side, a long label ("Add missing to shopping list")
+  // wrapped onto four lines and turned the pills into tall ovals.
+  cardButton: { alignSelf: 'stretch' },
+  cardButtons: { gap: 8 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   feedback: { flexDirection: 'row', gap: 16, marginTop: 4 },
   notice: { paddingHorizontal: 16, paddingVertical: 10 },

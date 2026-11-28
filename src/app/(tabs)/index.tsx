@@ -84,7 +84,7 @@ import { countOwnedCustomWorkouts } from '@/lib/customWorkouts';
 import { pickTodaysFuelSuggestion } from '@/lib/foodSuggestions';
 import { getExerciseImageSource } from '@/lib/exerciseMedia';
 import { isFeatureEnabled } from '@/config/features';
-import { billingReminderCopy, fillCopy, homeCopy, nextSessionMenuCopy, routineActionsCopy, subscriptionBanners, welcomeBackCopy } from '@/lib/copy';
+import { fillCopy, homeCopy, nextSessionMenuCopy, routineActionsCopy, subscriptionBanners, welcomeBackCopy } from '@/lib/copy';
 import { openRefer } from '@/lib/referrals';
 import { routineCardDays } from '@/lib/contentRoutines';
 import { coverForChallenge, coverForRoutine, homeHeroSlug, imageSourceForSlug, takeSlug } from '@/lib/images';
@@ -116,7 +116,6 @@ import {
 } from '@/lib/gettingStarted';
 import { successTap } from '@/lib/haptics';
 import { getQuizAnswers, useProfile } from '@/lib/profile';
-import { formatBillingDate } from '@/lib/progress';
 import {
   WELCOME_BACK_ROUTINE_ID,
   daysInWeek,
@@ -171,7 +170,6 @@ import { isCardioSession } from '@/lib/sessionTypes';
 import { fetchStretchRoutines } from '@/lib/stretches';
 import {
   STORE_NAME,
-  isRenewalSoon,
   isTrialEndingSoon,
   openManageSubscription,
   useSubscription,
@@ -317,7 +315,6 @@ export default function HomeScreen() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [attempt, setAttempt] = useState(0);
   const [trialBannerHidden, setTrialBannerHidden] = useState(false);
-  const [renewalBannerHidden, setRenewalBannerHidden] = useState(false);
   const routineMenuRef = useRef<AnchorHandle>(null);
   const missedChooseRef = useRef<AnchorHandle>(null);
   const [missedBusy, setMissedBusy] = useState(false);
@@ -389,22 +386,6 @@ export default function HomeScreen() {
       .then((value) => setTrialBannerHidden(value === '1'))
       .catch(() => setTrialBannerHidden(false));
   }, [subscription.trialEndsAt]);
-
-  useEffect(() => {
-    const renews = subscription.expiresAt;
-    if (!renews || !isRenewalSoon(subscription)) {
-      setRenewalBannerHidden(false);
-      return;
-    }
-    AsyncStorage.getItem(`renewal-banner:${renews.toISOString()}`)
-      .then((value) => setRenewalBannerHidden(value === '1'))
-      .catch(() => setRenewalBannerHidden(false));
-  }, [
-    subscription.expiresAt,
-    subscription.status,
-    subscription.willRenew,
-    subscription.isAnnual,
-  ]);
 
   useFocusEffect(
     useCallback(() => {
@@ -992,14 +973,8 @@ export default function HomeScreen() {
   const showGraceBanner = subscription.status === 'grace';
   const showTrialBanner =
     !showGraceBanner && Boolean(subscription.trialEndsAt) && isTrialEndingSoon(subscription) && !trialBannerHidden;
-  const showRenewalBanner =
-    !showGraceBanner &&
-    !showTrialBanner &&
-    isRenewalSoon(subscription) &&
-    Boolean(subscription.expiresAt) &&
-    !renewalBannerHidden;
   const showBrowseBanner = !subscription.isLoading && !subscription.isPro;
-  const showStatusBanner = showBrowseBanner || showGraceBanner || showTrialBanner || showRenewalBanner;
+  const showStatusBanner = showBrowseBanner || showGraceBanner || showTrialBanner;
 
   return (
     <View style={[styles.screen, { backgroundColor: colours.bg }]}>
@@ -1062,39 +1037,6 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {showRenewalBanner ? (
-          <View style={[styles.banner, { backgroundColor: colours.accentSoft, borderRadius: radius.lg }]}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <AppText variant="bodySm" style={{ color: colours.ink }}>
-                {fillCopy(
-                  subscription.priceString
-                    ? billingReminderCopy.renewal.body
-                    : billingReminderCopy.renewal.body.replace(' at {price}', ''),
-                  {
-                    date: subscription.expiresAt ? formatBillingDate(subscription.expiresAt) : '',
-                    price: subscription.priceString ?? '',
-                  }
-                )}
-              </AppText>
-              <TextButton
-                label={subscriptionBanners.trial_ending_cta}
-                onPress={handleManageSubscription}
-                style={{ alignSelf: 'flex-start' }}
-              />
-            </View>
-            <IconButton
-              icon="close"
-              accessibilityLabel={subscriptionBanners.dismiss_a11y}
-              onPress={() => {
-                setRenewalBannerHidden(true);
-                const renews = subscription.expiresAt;
-                if (renews) {
-                  AsyncStorage.setItem(`renewal-banner:${renews.toISOString()}`, '1').catch(() => {});
-                }
-              }}
-            />
-          </View>
-        ) : null}
         </View>
         ) : null}
 
