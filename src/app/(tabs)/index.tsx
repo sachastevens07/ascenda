@@ -935,7 +935,13 @@ export default function HomeScreen() {
   const firstName = profile?.display_name?.trim().split(/\s+/)[0] ?? 'you';
   const todayLive = todayPlan && isPlannedSessionKind(todayPlan.kind) && !todayPlan.completed ? todayPlan : null;
   // A planned session earlier this week that didn't happen: offer to move it or let it go.
-  const missed = !inProgress && !welcomeBack ? findMissedSession(plannerDays) : null;
+  // Only sessions planned from the day she started count as missed (her routine start, or when
+  // she finished onboarding), never the days earlier in her first week.
+  const startedOn = [data?.enrolment?.start_date, profile?.onboarding_completed_at?.slice(0, 10)]
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .pop();
+  const missed = !inProgress && !welcomeBack ? findMissedSession(plannerDays, startedOn) : null;
   const makeUp = missed ? suggestMakeUpDay(plannerDays) : null;
   const missedMoveTargets = missed
     ? plannerDays.filter(

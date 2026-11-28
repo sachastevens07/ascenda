@@ -74,9 +74,15 @@ export type PlannerDayView = {
  * The most recent planned session earlier this week that wasn't done and hasn't been
  * dealt with (moved, skipped or swapped for rest). Optional extras don't count.
  */
-export function findMissedSession(days: PlannerDayView[]): PlannerDayView | null {
+/**
+ * The latest planned, unfinished session earlier this week. `notBefore` (YYYY-MM-DD) is the day
+ * she started: a week planned from Monday for someone who joined on Thursday has nothing missed
+ * on Monday to Wednesday.
+ */
+export function findMissedSession(days: PlannerDayView[], notBefore?: string | null): PlannerDayView | null {
   const missed = days.filter(
     (day) =>
+      (!notBefore || day.iso >= notBefore) &&
       day.isPast &&
       !day.isToday &&
       !day.completed &&
