@@ -54,7 +54,7 @@ export function QuoteCard({
         </View>
       </View>
       <AppText variant="displaySm" italic style={{ color: colours.ink, marginTop: spacing.sm }}>
-        {quote.text}
+        {`\u201C${quote.text.trim().replace(/^["\u201C\u2018']+|["\u201D\u2019']+$/g, '')}\u201D`}
       </AppText>
       <AppText variant="caption" style={{ color: colours.brand, marginTop: spacing.sm }}>
         {quote.attribution}
