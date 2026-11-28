@@ -185,6 +185,7 @@ function RootNavigator() {
   // could leave the locked screen underneath: closing the paywall landed back on it, which
   // opened the paywall again, round and round until the app froze.
   const lastPaywallPath = useRef<string | null>(null);
+  const paywallOpenedAt = useRef(0);
   useEffect(() => {
     if (!blockedContent) {
       lastPaywallPath.current = null;
@@ -192,13 +193,14 @@ function RootNavigator() {
     }
     if (lastPaywallPath.current === pathname) return;
     lastPaywallPath.current = pathname;
-    track('paywall_viewed', { reason: 'content' });
     if (router.canGoBack()) router.back();
     else router.replace('/' as Href);
-    const frame = requestAnimationFrame(() =>
-      router.push({ pathname: '/paywall', params: { reason: 'general' } } as Href)
-    );
-    return () => cancelAnimationFrame(frame);
+    // Not cancelled on cleanup: going back changes the path, which re-runs this effect, and
+    // cancelling there stopped the paywall from ever opening. One paywall per second at most.
+    if (Date.now() - paywallOpenedAt.current < 1000) return;
+    paywallOpenedAt.current = Date.now();
+    track('paywall_viewed', { reason: 'content' });
+    setTimeout(() => router.push({ pathname: '/paywall', params: { reason: 'general' } } as Href), 60);
   }, [blockedContent, pathname]);
 
   if (isLoading || (session && profile.isLoading)) {

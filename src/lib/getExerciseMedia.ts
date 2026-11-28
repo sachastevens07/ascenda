@@ -180,9 +180,27 @@ async function fetchMedia(exerciseId: string): Promise<ExerciseMedia | null> {
           ({ data, error } = await supabase.functions.invoke('exercise-media', { body: { exerciseId } }));
         }
       }
-      if (error || !data || typeof data !== 'object') return null;
+      if (error || !data || typeof data !== 'object') {
+        if (__DEV__) {
+          const status = (error as { context?: { status?: number } } | null)?.context?.status;
+          let reason = '';
+          try {
+            const context = (error as { context?: Response } | null)?.context;
+            if (context && typeof context.clone === 'function') {
+              reason = JSON.stringify(await context.clone().json());
+            }
+          } catch {
+            /* no body */
+          }
+          console.warn('[exercise-media]', exerciseId, status ?? 'no status', reason || error?.message || 'no data');
+        }
+        return null;
+      }
       const body = data as FunctionOk | FunctionFail;
-      if (body.ok !== true) return null;
+      if (body.ok !== true) {
+        if (__DEV__) console.warn('[exercise-media]', exerciseId, 'not ok', (body as FunctionFail).reason ?? '');
+        return null;
+      }
       const media = fromPayload(body);
       if (media) cacheSet(exerciseId, media);
       return media;
