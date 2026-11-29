@@ -144,6 +144,16 @@
         "let_go_done": "No problem. Your next session is ready when you are."
       }
     },
+    "password_rules": {
+      "_note": "New-password rules (29 November 2026). Keep in step with Supabase Auth: minimum length 8, lowercase, uppercase letters and digits.",
+      "placeholder": "At least 8 characters",
+      "length": "At least 8 characters",
+      "upper_lower": "An uppercase and a lowercase letter",
+      "number": "At least one number",
+      "not_common": "Not a common password or your email",
+      "error": "Your password needs at least 8 characters, an uppercase and a lowercase letter, and a number.",
+      "error_common": "That password is too easy to guess. Try something less common, or not based on your email."
+    },
     "programmes": {
       "tab_title": "Train",
       "section_recommended": "Recommended for you",

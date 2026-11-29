@@ -14,12 +14,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { SocialSignInButtons } from '@/components/SocialSignInButtons';
 import { WelcomeCarousel } from '@/components/WelcomeCarousel';
 import { AppText } from '@/components/ui';
 import { colours, useTheme } from '@/constants/theme';
 import { welcomeCopy } from '@/lib/copy';
 import { signInWithApple, type AppleResult } from '@/lib/appleAuth';
+import { checkPassword, IOS_PASSWORD_RULES, passwordCopy, passwordError } from '@/lib/passwordRules';
 import { signInWithGoogle } from '@/lib/googleAuth';
 import { track } from '@/lib/analytics';
 import { authRedirectUrl, isEmailNotConfirmed } from '@/lib/emailAuth';
@@ -29,7 +31,6 @@ type Mode = 'welcome' | 'sign-in' | 'sign-up';
 
 type Message = { kind: 'error' | 'info'; text: string };
 
-const MIN_PASSWORD_LENGTH = 6;
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
@@ -52,11 +53,9 @@ export default function SignInScreen() {
       setMessage({ kind: 'error', text: 'Please enter your email and password.' });
       return;
     }
-    if (isSignUp && password.length < MIN_PASSWORD_LENGTH) {
-      setMessage({
-        kind: 'error',
-        text: `Your password needs at least ${MIN_PASSWORD_LENGTH} characters.`,
-      });
+    const weak = isSignUp ? passwordError(checkPassword(password, trimmedEmail)) : null;
+    if (weak) {
+      setMessage({ kind: 'error', text: weak });
       return;
     }
 
@@ -70,7 +69,10 @@ export default function SignInScreen() {
         options: { data: { age_confirmed: true }, emailRedirectTo: authRedirectUrl() },
       });
       if (error) {
-        setMessage({ kind: 'error', text: error.message });
+        setMessage({
+          kind: 'error',
+          text: /password/i.test(error.message) ? passwordCopy.error : error.message,
+        });
       } else if (!data.session) {
         router.replace({ pathname: '/check-inbox', params: { email: trimmedEmail } } as Href);
         setIsSubmitting(false);
@@ -269,16 +271,18 @@ export default function SignInScreen() {
             style={[styles.input, type.bodyStrong, { fontVariant: ['tabular-nums'] }]}
             value={password}
             onChangeText={setPassword}
-            placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Your password'}
+            placeholder={isSignUp ? passwordCopy.placeholder : 'Your password'}
             placeholderTextColor={colours.textMuted}
             secureTextEntry
             autoCapitalize="none"
             autoComplete={isSignUp ? 'new-password' : 'current-password'}
             textContentType={isSignUp ? 'newPassword' : 'password'}
+            passwordRules={isSignUp ? IOS_PASSWORD_RULES : undefined}
             returnKeyType="go"
             onSubmitEditing={handleSubmit}
             editable={!isSubmitting}
           />
+          {isSignUp ? <PasswordChecklist password={password} email={email} /> : null}
         </View>
 
         {message && (

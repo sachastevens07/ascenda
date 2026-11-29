@@ -37,9 +37,11 @@ import {
   StatementScale,
   TimePickerChips,
 } from '@/components/onboarding/OnboardingInputs';
+import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { SocialSignInButtons } from '@/components/SocialSignInButtons';
 import { AppText, DisclaimerBody, DisclaimerCheckbox, HeroImage, ListRow, TextButton } from '@/components/ui';
 import { linkAppleToCurrentUser } from '@/lib/appleAuth';
+import { checkPassword, passwordCopy, passwordError } from '@/lib/passwordRules';
 import { linkGoogleToCurrentUser } from '@/lib/googleAuth';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -104,7 +106,6 @@ const FLOW = ONBOARDING_SCREENS;
 const MAIN_SECTIONS = ONBOARDING_SECTIONS.filter((section) => section.id !== 'setup');
 const SETUP_SECTION = ONBOARDING_SECTIONS.find((section) => section.id === 'setup');
 const DRAFT_KEY = 'onboarding-draft-v2';
-const MIN_PASSWORD = 6;
 const REBUILD_IDS = new Set([
   'goals',
   'insight_goals',
@@ -589,7 +590,7 @@ export default function OnboardingScreen() {
     if (contentScreen.type === 'building') return false;
     if (contentScreen.type === 'obstacles') return draft.obstacles.length > 0;
     if (contentScreen.type === 'save_account') {
-      return accountEmail.trim().length > 3 && accountPassword.length >= MIN_PASSWORD;
+      return accountEmail.trim().length > 3 && checkPassword(accountPassword, accountEmail).ok;
     }
     return true;
   }
@@ -601,8 +602,9 @@ export default function OnboardingScreen() {
       setError(screenText(screenItem, 'error_email'));
       return;
     }
-    if (accountPassword.length < MIN_PASSWORD) {
-      setError(screenText(screenItem, 'error_short_password'));
+    const weak = passwordError(checkPassword(accountPassword, email));
+    if (weak) {
+      setError(weak);
       return;
     }
     setIsSaving(true);
@@ -614,7 +616,9 @@ export default function OnboardingScreen() {
       setError(
         message.includes('already') || message.includes('registered') || message.includes('exists')
           ? screenText(screenItem, 'error_exists')
-          : screenText(screenItem, 'error_generic')
+          : message.includes('password')
+            ? passwordCopy.error
+            : screenText(screenItem, 'error_generic')
       );
       return;
     }
@@ -1580,9 +1584,10 @@ export default function OnboardingScreen() {
             label={screenText(contentScreen, 'password_label')}
             value={accountPassword}
             onChange={setAccountPassword}
-            placeholder={screenText(contentScreen, 'password_placeholder')}
+            placeholder={passwordCopy.placeholder}
             secure
           />
+          <PasswordChecklist password={accountPassword} email={accountEmail} />
         </>
       ) : null}
 

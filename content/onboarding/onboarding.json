@@ -788,7 +788,7 @@
       "body": "Create your account so your plan, progress and personal bests are saved, even if you change phones.",
       "email_label": "Email",
       "password_label": "Password",
-      "password_placeholder": "At least 6 characters",
+      "password_placeholder": "At least 8 characters",
       "button": "Save my plan",
       "or_email": "or use email",
       "error_apple_exists": "That Apple ID already has an Evoluma account. Tap \"Already have an account? Log in\" to use it.",
@@ -800,7 +800,7 @@
       "have_account_body": "Your answers here won't be saved. You can redo them any time from Profile.",
       "error_exists": "That email already has an account. Log in instead, or use a different email.",
       "error_generic": "That didn't save. Check your connection and try again.",
-      "error_short_password": "Your password needs at least 6 characters.",
+      "error_short_password": "Your password needs at least 8 characters, an uppercase and a lowercase letter, and a number.",
       "error_email": "Please enter a valid email address.",
       "confirm_note": "We've sent you an email to confirm your address. You can carry on now."
     },

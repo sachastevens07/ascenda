@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { IOS_PASSWORD_RULES } from '@/lib/passwordRules';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { CardChoiceList } from '@/components/onboarding/OnboardingInputs';
@@ -416,6 +417,7 @@ export function AccountField({
         keyboardType={email ? 'email-address' : 'default'}
         autoComplete={email ? 'email' : secure ? 'new-password' : 'off'}
         textContentType={email ? 'emailAddress' : secure ? 'newPassword' : 'none'}
+        passwordRules={secure ? IOS_PASSWORD_RULES : undefined}
         style={[
           styles.input,
           { color: colours.ink, backgroundColor: colours.surfaceMuted, borderRadius: radius.lg },
