@@ -24,7 +24,7 @@ Can be changed any time without a new review.
 
 > Feel at home in the gym. A clear plan for every week, a guide for every machine and progress you can see. Start with 7 days free on the annual plan.
 
-## Description (2821/4000)
+## Description (3540/4000)
 
 ```
 Evoluma helps women feel at home in the gym.
@@ -46,16 +46,26 @@ Personal bests, checkpoint weeks that compare where you started with where you a
 GYM UNLOCKED
 Track every exercise and piece of equipment you've tried, with badges for your firsts: first machine, first cable exercise, first barbell lift and more.
 
+CARDIO, MADE SIMPLE
+Sessions on the treadmill, bike, cross-trainer, rower and stair climber, with settings to aim for and a guide for each machine. Build your own intervals, or log cardio you did without the app.
+
+FOOD THAT FUELS YOUR TRAINING
+Recipes for training days, with a shopping list and filters like high protein and vegetarian. No calorie targets, no diets.
+
+EVOLUMA COACH
+Busy gym? Tell Coach what's free and it reworks today's session. Ask anything about any exercise, or get a one-off workout built around your time. Coach uses AI and is for members aged 18 and over.
+
 BUILT FOR REAL LIFE
 • A weekly streak where one session keeps your week going
-• Rest weeks you earn, so a holiday or a busy week doesn't undo your progress
+• Missed a session? Move it to another day in one tap, or let it go
+• Lighter day? A quick check-in adjusts today's session, and it still counts
 • Warm-ups and a rest timer built into every session
 • A planner that shows exactly what's coming up
 • Single sessions for days you just want one workout
 • Sessions for days you can't get to the gym
 
 LEARN AS YOU GO
-Thirty short, plain-English articles on gym confidence, technique, recovery and fuelling your training, with sources listed.
+More than 40 short, plain-English articles on gym confidence, technique, recovery and fuelling your training, with sources listed.
 
 CALM AND ENCOURAGING
 No shaming, no weight-loss pressure and no countdowns. Just a clear plan and a little encouragement on the days you need it.
@@ -74,8 +84,8 @@ Terms of Use: https://evoluma.app/terms.html
 Privacy Policy: https://evoluma.app/privacy.html
 ```
 
-## What's New (214/4000)
-> Welcome to Evoluma. This is our first release: personalised strength routines, first-time guides for every exercise, a fast workout logger, a planner and Learn articles. We'd love to hear what you think.
+## What's New (244/4000)
+> Welcome to Evoluma. This is our first release: personalised strength routines, first-time guides for every exercise, a fast workout logger, cardio sessions, recipes, Evoluma Coach, a planner and Learn articles. We'd love to hear what you think.
 
 ## Screenshots
 Up to 10 for the 6.9" iPhone size (Apple scales them for smaller phones). Short caption at the top, the real screen below, light theme, plum and warm palette. Use real app screens with realistic but invented example data (no real user data). No photos of anyone without a licence that allows advertising use.
@@ -89,7 +99,9 @@ Up to 10 for the 6.9" iPhone size (Apple scales them for smaller phones). Short 
 | 5 | Activity | Watch yourself get stronger | Checkpoint start vs now, personal bests and weekly streak |
 | 6 | Awards | Celebrate every first | Gym unlocked badges and award grid |
 | 7 | Routines | Routines with a finish line | Programmes browse page with routine cards |
-| 8 | Stretches | Recovery, built in | Stretch player with countdown ring |
+| 8 | Coach | Busy gym? Ask Coach | A Coach chat reworking today's session, with the before and after card |
+| 9 | Food | Food that fuels your training | A recipe collection or recipe page (no calorie targets on screen) |
+| 10 | Cardio | A guide for every machine | Cardio player with the interval, settings to aim for and what's next |
 
 The first three screenshots matter most: most people never scroll past them.
 
@@ -105,11 +117,13 @@ Demo account (with an active sandbox subscription):
 Email: [DEMO_EMAIL]
 Password: [DEMO_PASSWORD]
 
-Subscription: one entitlement unlocks all content. Annual plan with a 7-day free trial, or monthly. The paywall appears after onboarding and can always be closed; without a subscription the user sees their plan preview, account settings, read-only history and data export. Restore purchases is on the paywall and in Profile, Plan and subscription.
+Subscription: one entitlement unlocks all content. Annual plan with a 7-day free trial, or monthly. The paywall appears after onboarding and can always be closed. Without a subscription the user can browse the main tabs, see their plan preview, account settings, read-only history and data export; opening any content shows the paywall again. Restore purchases is on the paywall and in Profile, Plan and subscription.
+
+Evoluma Coach is an AI assistant (Anthropic's Claude API, called only from our server). It is limited to training, the gym, fuelling and the app, labels every answer "AI-generated, not medical advice", and is only available to users aged 18 and over.
 
 Account deletion: Profile, Privacy, Delete account.
 
-The app gives general fitness guidance only and shows a safety disclaimer that users accept in onboarding. It does not use HealthKit, does not give medical advice and does not collect health conditions.
+The app gives general fitness guidance only and shows a safety disclaimer that users accept in onboarding. It does not use HealthKit and does not give medical advice. Two optional health features, a life stage setting (perimenopause or menopause) and a period log, are off by default, need explicit consent, are never shared with third parties and can be deleted at any time in Profile, Privacy.
 ```
 
 ## App Privacy answers (draft, check against the final build)
@@ -118,39 +132,20 @@ The app gives general fitness guidance only and shows a safety disclaimer that u
 | Email address | Yes | Yes | No | App functionality (account) |
 | Name (first name she types) | Yes | Yes | No | App functionality |
 | User ID | Yes | Yes | No | App functionality, analytics |
-| Fitness (workouts, sets, weights) | Yes | Yes | No | App functionality |
+| Fitness (workouts, sets, weights, cardio) | Yes | Yes | No | App functionality |
+| Health (life stage and period dates, only if she turns them on) | Yes | Yes | No | App functionality |
 | Photos (progress photos, only if she turns them on) | Yes | Yes | No | App functionality |
+| Other user content (Coach messages, exercise notes) | Yes | Yes | No | App functionality |
 | Purchases | Yes | Yes | No | App functionality |
-| Product interaction (PostHog events) | Yes | Yes | No | Analytics |
+| Product interaction (PostHog events; she can switch it off) | Yes | Yes | No | Analytics |
+| Coarse location (PostHog works out a rough city from the connection) | Yes, unless you turn off GeoIP in PostHog | Yes | No | Analytics |
 | Crash data | If you add crash reporting | | No | App functionality |
 
-Bodyweight is optional and stored as Health and Fitness data if you keep it. No data is used for tracking or sold, so no App Tracking Transparency prompt is needed, as long as you don't add advertising SDKs.
+Bodyweight is optional and stored as Fitness data if she adds it. No data is used for tracking or sold, so no App Tracking Transparency prompt is needed, as long as you don't add advertising SDKs. If you turn off GeoIP in PostHog, drop the coarse location row and the "rough location" line in the privacy policy.
 
-## Future versions: copy to swap in
-
-### v2.3 cardio
-Add to the description (above SUBSCRIPTION):
-```
-CARDIO, MADE SIMPLE
-Step-by-step guides for the treadmill, bike, cross-trainer, rower and stair climber, with sessions that build gradually and settings to aim for.
-```
-Promotional text: `New: cardio sessions with a guide for every machine. Strength, cardio and recovery, all in one weekly plan.` (107/170)
-
-### v2.4 food
-Add to the description (above SUBSCRIPTION):
-```
-FOOD THAT FUELS YOUR TRAINING
-Recipes to fuel your sessions and recovery, with a shopping list and filters like high protein and vegetarian. No calorie targets, no diets.
-```
-Promotional text: `New: recipes that fuel your training. Favourites, shopping lists and ideas for before and after the gym.` (104/170)
-
-### v2.5 AI
-Add to the description (above SUBSCRIPTION):
-```
-SCAN ANY MACHINE
-Not sure what a machine does? Take a photo and Evoluma shows you what it is, how to use it and which exercises you can do on it.
-```
-Promotional text: `New: scan any machine and we'll show you how to use it. The app that knows every machine in your gym.` (101/170)
+## Promotional text ideas for later updates
+- `New: build your own cardio intervals, or log cardio you did without the app.` (76/170)
+- `Busy gym? Tell Evoluma Coach what's free and it reworks today's session.` (72/170)
 
 ## Rules to keep the listing honest
 - No user counts, ratings or testimonials until they're real (DMCC Act).
