@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/ui';
 import { chipsForContext, openCoach, type CoachContextType } from '@/lib/coach';
+import { useUnder18 } from '@/lib/ageMode';
 
 export function CoachChips({
   type,
@@ -13,7 +14,8 @@ export function CoachChips({
   label?: string | null;
 }) {
   const chips = chipsForContext(type);
-  if (chips.length === 0) return null;
+  const under18 = useUnder18();
+  if (under18 || chips.length === 0) return null;
   return (
     <View style={styles.wrap}>
       {chips.map((question) => (

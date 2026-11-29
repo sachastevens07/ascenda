@@ -49,6 +49,12 @@ One-line pitch: "Evoluma helps women feel at home in the gym: a complete weekly 
 - Kept: Learn articles (including stretching and recovery), users' logged stretch sessions and earned badges, and all stretch content files. Turning the flag back on must restore everything exactly as before.
 - Until the flag is on again, read anything else in this file about stretches, recovery days or cool-downs (S8, G2, W5, W7, H1, H6, X2, X3) as hidden, not removed.
 
+**Decided 29 November 2026: minimum age 16**
+- Evoluma is for people aged 16 and over (was 18). The onboarding age question offers Under 16 (blocked, nothing stored) and "16 or 17" (stored as `profiles.age_band = '16_17'`). Core marketing stays aimed at 18 to 40.
+- 16 and 17-year-olds get the under-18 protected mode (`src/lib/ageMode.ts`, `useUnder18()` / `isUnder18()`), following the ICO Children's Code: no Evoluma Coach or any other AI (hidden in the app, and every AI Edge Function refuses with `age_restricted`), no progress photos, period log or life stage, no calorie or macro numbers, no PostHog analytics, no promotional notifications. These features are hidden, never shown as locked or upsold; anything already switched on can still be viewed, turned off or deleted.
+- Safety disclaimer v3 says "16 and over" and asks under-18s to talk to a parent or guardian; the checkbox is "I've read this and I'm 16 or over". Terms and privacy policy say the same. The solicitor checks the terms (minors and subscriptions), and the DPIA covers 16 and 17-year-olds.
+- Anywhere else in this file that says "18+", "18 or over" or "adults", read it as 16 and over, with the protected mode for 16 and 17.
+
 **Decided 18 November 2026: evidence check on training rules**
 - Same rules for women and men on rest, reps and exercise choice. Don't shorten rest because "women recover faster", don't set rep ranges by age, and don't treat machines as worse than free weights (a 2023 meta-analysis found no difference in muscle growth). Learn covers the machines question in "Myth: machines are worse than free weights".
 - Rest follows Routine standard 5. The rest timer is a guide: copy says to rest until she's ready to give the next set a good effort, and she can change it per exercise.
@@ -295,7 +301,7 @@ Before starting: compare PROGRESS.md and the code against v2.0, v2.1 and this li
 
 **N1. Clear safety disclaimer**
 - Replace the one-line disclaimer with the full text in the "Safety disclaimer" section below.
-- Onboarding: a dedicated screen showing the full text, with a required checkbox "I've read this and I'm 18 or over" before continuing. Store `profiles.disclaimer_version` and `disclaimer_accepted_at`.
+- Onboarding: a dedicated screen showing the full text, with a required checkbox "I've read this and I'm 16 or over" (was 18; see "Decided 29 November 2026") before continuing. Store `profiles.disclaimer_version` and `disclaimer_accepted_at`.
 - If the disclaimer text changes (new version), show it again once on next open and ask her to accept.
 - Profile → About → "Safety and disclaimer": full text.
 - Before her first ever session: a one-time sheet with the short version ("Train within your limits" summary, 4 bullets) and a link to the full text.
@@ -685,7 +691,7 @@ Build after v2.4 (or earlier if I say so), one task at a time. The detailed spec
 ## Safety disclaimer (full text, v1; to be checked by a solicitor)
 > **Train safely with Evoluma**
 >
-> Evoluma gives general fitness information and workout plans for healthy adults aged 18 and over. It is not medical advice and does not replace advice from a doctor, physiotherapist or other qualified professional.
+> Evoluma gives general fitness information and workout plans for healthy people aged 16 and over. If you're under 18, talk to a parent or guardian before you start. It is not medical advice and does not replace advice from a doctor, physiotherapist or other qualified professional.
 >
 > **Check with your GP or a qualified professional before you start if you:**
 > - are pregnant, have given birth in the last year, or are trying to conceive
@@ -803,7 +809,7 @@ New in v2.5:
 - Disclaimer: use the full "Safety disclaimer" text above (N1); required acceptance in onboarding, stored with version and timestamp.
 - Streaks, reminders and achievements must never shame or pressure (see Group 3 rules).
 - Conservative progressions; coach review of all routines before launch.
-- 18+ only.
+- 16 and over only, with the under-18 protected mode for 16 and 17-year-olds (see "Decided 29 November 2026").
 - No BMI, body-fat estimates, health scores or weight-loss promises.
 - Progress photos: opt-in, private bucket, signed URLs, never sent to AI, easy to delete.
 - Only use images and exercise media licensed for commercial use.

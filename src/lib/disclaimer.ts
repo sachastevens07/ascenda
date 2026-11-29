@@ -1,12 +1,12 @@
 import { callEmergencyPhrase } from '@/lib/region';
 
 /** Bump this when the wording changes. She is asked to accept again. */
-export const DISCLAIMER_VERSION = 2;
+export const DISCLAIMER_VERSION = 3;
 
 export const DISCLAIMER_TITLE = 'Train safely with Evoluma';
 
 export const DISCLAIMER_INTRO =
-  'Evoluma gives general fitness information and workout plans for healthy adults aged 18 and over. It is not medical advice and does not replace advice from a doctor or other qualified health professional.';
+  "Evoluma gives general fitness information and workout plans for healthy people aged 16 and over. If you're under 18, talk to a parent or guardian before you start. It is not medical advice and does not replace advice from a doctor or other qualified health professional.";
 
 export const DISCLAIMER_CHECK_HEADING =
   'Check with a doctor or other qualified professional before you start if you:';

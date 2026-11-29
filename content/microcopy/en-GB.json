@@ -144,6 +144,13 @@
         "let_go_done": "No problem. Your next session is ready when you are."
       }
     },
+    "under_18": {
+      "_note": "Protected mode for 16 and 17-year-olds (decided 29 November 2026). Features that are 18+ are hidden, never shown as locked or upsold.",
+      "coach_title": "Coach is for 18 and over",
+      "coach_body": "Evoluma Coach uses AI, so it's only for members aged 18 and over. Everything else in your plan works as normal: your guides, swaps and workouts are all here.",
+      "coach_button": "Back to my plan",
+      "safety_line": "If you're under 18, talk to a parent or guardian before you start."
+    },
     "password_rules": {
       "_note": "New-password rules (29 November 2026). Keep in step with Supabase Auth: minimum length 8, lowercase, uppercase letters and digits.",
       "placeholder": "At least 8 characters",
@@ -470,7 +477,7 @@
     "safety": {
       "_note": "Full disclaimer text lives in AGENTS.md 'Safety disclaimer' (keep it in one file in the app). These are the surrounding strings.",
       "onboarding_title": "Train safely with Evoluma",
-      "onboarding_checkbox": "I've read this and I'm 18 or over",
+      "onboarding_checkbox": "I've read this and I'm 16 or over",
       "onboarding_cta": "Continue",
       "updated_title": "We've updated our safety guidance",
       "updated_body": "Please take a moment to read it.",

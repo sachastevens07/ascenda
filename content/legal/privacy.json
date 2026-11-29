@@ -26,6 +26,10 @@
       "body": "We do not collect fertility or ovulation data, calorie or macro targets, BMI or body-fat estimates. Period dates are stored only if you switch the period log on and consent. We do not store which daily check-in option you pick, only whether today's session was a lighter day. Progress photos are off unless you switch them on; if you do, they are never sent to an AI service."
     },
     {
+      "heading": "If you're 16 or 17",
+      "body": "Evoluma is for people aged 16 and over. We only store your age range, never your date of birth. If you tell us you're 16 or 17, we switch on extra protections: Evoluma Coach (AI), progress photos, the period log, life stage, and calorie and macro numbers can't be switched on (anything you switched on before stays yours to view, turn off or delete); we don't send usage analytics; and we never send you offers or news. These protections stay on until you update your age range in Profile, Your answers. If you're under 16, we don't create an account or store anything you've entered."
+    },
+    {
       "heading": "Evoluma Coach",
       "body": "Anything you type in Evoluma Coach is sent to our AI provider, Anthropic (Claude), so it can answer, and is kept in your chat history for 30 days. We also send the current exercise or session context, retrieved guides, and a short training summary. We never send your name, email, bodyweight, progress photos, onboarding statement answers, life stage, period dates or other health information we hold about you. You can delete your chats in Profile, Privacy. The monthly recap sends session counts, minutes, exercise and machine names, and award names, never weights, photos, health data, your name or email. Answers are labelled AI-generated, not medical advice."
     },

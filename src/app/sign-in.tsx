@@ -40,10 +40,10 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
-  /** Asked before an account exists, so nothing is stored about anyone under 18. */
-  // The yes/no 18+ screen was removed on 27 November 2026: the age-range question in onboarding
-  // (Under 18 is blocked) and the safety tick ("I'm 18 or over") cover it, and the terms say 18+.
-  const [ageAnswer, setAgeAnswer] = useState<'adult' | 'under-18' | null>('adult');
+  /** Asked before an account exists, so nothing is stored about anyone under the minimum age. */
+  // The yes/no age screen was removed on 27 November 2026: the age-range question in onboarding
+  // (Under 16 is blocked since 29 November 2026) and the safety tick ("I'm 16 or over") cover it.
+  const [ageAnswer, setAgeAnswer] = useState<'adult' | 'under-16' | null>('adult');
 
   const isSignUp = mode === 'sign-up';
 
@@ -122,7 +122,7 @@ export default function SignInScreen() {
   function switchMode() {
     setMode(isSignUp ? 'sign-in' : 'sign-up');
     setMessage(null);
-    if (ageAnswer === 'under-18') setAgeAnswer('adult');
+    if (ageAnswer === 'under-16') setAgeAnswer('adult');
   }
 
   /**
@@ -187,18 +187,18 @@ export default function SignInScreen() {
           styles.container,
           { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 },
         ]}>
-        {ageAnswer === 'under-18' ? (
+        {ageAnswer === 'under-16' ? (
           <>
             <AppText variant="display" style={styles.title}>Thanks for stopping by</AppText>
             <AppText variant="body" style={styles.subtitle}>
-              Evoluma is for adults aged 18 and over, so we can’t create an account for you yet. We
-              haven’t saved anything about you. We’d love to train with you when you’re 18.
+              Evoluma is for people aged 16 and over, so we can’t create an account for you yet. We
+              haven’t saved anything about you. We’d love to train with you when you’re 16.
             </AppText>
           </>
         ) : (
           <>
             <AppText variant="display" style={styles.title}>Create your account</AppText>
-            <AppText variant="body" style={styles.subtitle}>First, are you 18 or over?</AppText>
+            <AppText variant="body" style={styles.subtitle}>First, are you 16 or over?</AppText>
             <Pressable
               style={({ pressed }) => [styles.button, (pressed || isSubmitting) && styles.buttonPressed]}
               onPress={() => void startWithoutAccount()}
@@ -207,14 +207,14 @@ export default function SignInScreen() {
               {isSubmitting ? (
                 <ActivityIndicator color={colours.surface} />
               ) : (
-                <AppText variant="bodyStrong" style={styles.buttonText}>Yes, I’m 18 or over</AppText>
+                <AppText variant="bodyStrong" style={styles.buttonText}>Yes, I’m 16 or over</AppText>
               )}
             </Pressable>
             <Pressable
               style={({ pressed }) => [styles.outlineButton, pressed && styles.buttonPressed]}
-              onPress={() => setAgeAnswer('under-18')}
+              onPress={() => setAgeAnswer('under-16')}
               accessibilityRole="button">
-              <AppText variant="bodyStrong" style={styles.outlineButtonText}>No, I’m under 18</AppText>
+              <AppText variant="bodyStrong" style={styles.outlineButtonText}>No, I’m under 16</AppText>
             </Pressable>
           </>
         )}

@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-ro
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
+import { useUnder18 } from '@/lib/ageMode';
 import { showDialog } from '@/components/Dialog';
 import {
   AppText,
@@ -48,6 +49,7 @@ export default function FoodRecipeScreen() {
   const [ticked, setTicked] = useState<string[]>([]);
   const [nutritionOpen, setNutritionOpen] = useState(false);
   const [hideMacros, setHideMacros] = useState(false);
+  const under18 = useUnder18();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<AnchorRect | null>(null);
   const menuRef = useRef<AnchorHandle>(null);
@@ -146,7 +148,8 @@ export default function FoodRecipeScreen() {
     ...recipe.verifiedClaims.map((claim) => filterLabel(claim)),
     ...recipe.dietaryTags.map((tag) => dietaryLabel(tag)),
   ];
-  const showNutrition = Boolean(recipe.nutrition) && !hideMacros;
+  // No calorie or macro numbers for 16 and 17-year-olds.
+  const showNutrition = Boolean(recipe.nutrition) && !hideMacros && !under18;
   const facts = [
     { icon: 'timer-outline' as const, value: `${recipe.prepMinutes} min`, label: foodCopy.stat_prep },
     ...(recipe.cookMinutes > 0
@@ -261,7 +264,7 @@ export default function FoodRecipeScreen() {
             />
           ) : null}
 
-          {recipe.nutrition && hideMacros ? (
+          {recipe.nutrition && hideMacros && !under18 ? (
             <AppText variant="caption" style={{ color: colours.inkMuted }}>
               {foodCopy.nutrition_hidden}
             </AppText>

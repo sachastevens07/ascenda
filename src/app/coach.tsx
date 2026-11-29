@@ -17,7 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { showDialog } from '@/components/Dialog';
-import { AppText, Chip, PrimaryButton, SecondaryButton } from '@/components/ui';
+import { AppText, Chip, EmptyState, PrimaryButton, SecondaryButton } from '@/components/ui';
 import { fonts } from '@/constants/fonts';
 import { useTheme } from '@/constants/theme';
 import { trackAi } from '@/lib/analytics';
@@ -44,7 +44,8 @@ import {
 } from '@/lib/coach';
 import { coachHerTraining, historyFromMessages, requestCoachAnswer } from '@/lib/coachAi';
 import { currentEnrolmentWeek, fetchActiveEnrolment } from '@/lib/routines';
-import { aiCopy, fillCopy } from '@/lib/copy';
+import { aiCopy, fillCopy, under18Copy } from '@/lib/copy';
+import { useUnder18 } from '@/lib/ageMode';
 import { ensureSubscribed, useSubscriptionGate } from '@/lib/paywall';
 import { useProfile } from '@/lib/profile';
 import { callEmergencyPhrase } from '@/lib/region';
@@ -114,7 +115,34 @@ function cardSummary(card: CoachCard): string {
   return card.type;
 }
 
+/** Coach is AI, so it's for 18 and over. Deep links (build-session, food/cook) land here too. */
 export default function CoachScreen() {
+  const under18 = useUnder18();
+  if (under18) return <CoachUnder18 />;
+  return <CoachChat />;
+}
+
+function CoachUnder18() {
+  const insets = useSafeAreaInsets();
+  const { colours } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colours.bg, paddingTop: insets.top + 24, paddingHorizontal: 24 }}>
+      <EmptyState
+        icon="sparkles-outline"
+        title={under18Copy.coach_title}
+        body={under18Copy.coach_body}
+        action={
+          <PrimaryButton
+            label={under18Copy.coach_button}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
+        }
+      />
+    </View>
+  );
+}
+
+function CoachChat() {
   useSubscriptionGate();
   const insets = useSafeAreaInsets();
   const { colours, radius, shadow } = useTheme();

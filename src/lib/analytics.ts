@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PostHog from 'posthog-react-native';
 
+import { isUnder18 } from '@/lib/ageMode';
+
 /**
  * Retention analytics (H5).
  *
@@ -168,6 +170,8 @@ export function startAnalytics(): void {
 }
 
 export function track(event: AnalyticsEvent, properties?: AnalyticsProps): void {
+  // No analytics for 16 and 17-year-olds (Children's Code: high privacy by default).
+  if (isUnder18()) return;
   try {
     const instance = getClient();
     if (!instance) return;
@@ -180,7 +184,7 @@ export function track(event: AnalyticsEvent, properties?: AnalyticsProps): void 
 export function identifyUser(userId: string, plan: AnalyticsPlan): void {
   try {
     const instance = getClient();
-    if (!instance || !userId) return;
+    if (!instance || !userId || isUnder18()) return;
     // Never attach life_stage or period dates. Special-category health data.
     instance.identify(userId, { env: analyticsEnv(), plan });
   } catch {

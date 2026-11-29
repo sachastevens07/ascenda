@@ -17,7 +17,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Who it is for',
-    body: 'Evoluma is for healthy adults aged 18 and over. It gives general fitness information and workout plans. It is not medical advice and does not replace advice from a doctor or other qualified health professional.',
+    body: "Evoluma is for healthy people aged 16 and over. If you're 16 or 17, please talk to a parent or guardian before you start; some features (Evoluma Coach, progress photos, the period log, life stage and calorie and macro numbers) are only for members aged 18 and over. Evoluma gives general fitness information and workout plans. It is not medical advice and does not replace advice from a doctor or other qualified health professional.",
   },
   {
     heading: 'Your account',

@@ -44,6 +44,7 @@ import { linkAppleToCurrentUser } from '@/lib/appleAuth';
 import { checkPassword, passwordCopy, passwordError } from '@/lib/passwordRules';
 import { linkGoogleToCurrentUser } from '@/lib/googleAuth';
 import { track } from '@/lib/analytics';
+import { setUnder18 } from '@/lib/ageMode';
 import { useAuth } from '@/lib/auth';
 import { GOAL_LABELS, type Goal } from '@/lib/goals';
 import { useTheme } from '@/constants/theme';
@@ -61,6 +62,7 @@ import {
   parseLifeStageChoice,
   statementKeyFromStores,
   storedAgeBand,
+  isUnder18Band,
   type LifeStageChoice,
   type OnboardingDraft,
 } from '@/lib/onboardingAnswers';
@@ -350,6 +352,11 @@ export default function OnboardingScreen() {
     return [...head, last];
   }, [contentScreen, draft, vars]);
 
+  // 16 or 17 turns on the under-18 protected mode straight away (no analytics from here on).
+  useEffect(() => {
+    if (draft.age_band && draft.age_band !== 'under_16') setUnder18(isUnder18Band(draft.age_band));
+  }, [draft.age_band]);
+
   useEffect(() => {
     if (contentScreen?.id !== 'building_plan') return;
     const next = recommendPlan(draft, chosenSlug ?? undefined);
@@ -574,7 +581,7 @@ export default function OnboardingScreen() {
   function canContinue(): boolean {
     if (!contentScreen) return true;
     if (contentScreen.id === 'age') {
-      return Boolean(draft.age_band && draft.age_band !== 'under_18');
+      return Boolean(draft.age_band && draft.age_band !== 'under_16');
     }
     if (contentScreen.type === 'text') return draft.display_name.trim().length > 0;
     if (contentScreen.id === 'goals') return draft.main_goals.length >= (contentScreen.min ?? 1);
@@ -658,7 +665,7 @@ export default function OnboardingScreen() {
       return;
     }
     if (contentScreen.id === 'age') {
-      if (!draft.age_band || draft.age_band === 'under_18') return;
+      if (!draft.age_band || draft.age_band === 'under_16') return;
       setIsSaving(true);
       try {
         await confirmAge();

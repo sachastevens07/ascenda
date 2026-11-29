@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { userHasAscendaPro } from '../_shared/entitlement.ts';
+import { ageRestrictedResponse, userHasAscendaPro, userIsUnder18 } from '../_shared/entitlement.ts';
 
 /**
  * AI5 Monthly recap. Stats in, story out.
@@ -310,6 +310,7 @@ Deno.serve(async (req) => {
   if (userError || !userId) {
     return fail('unauthorized', 401);
   }
+  if (await userIsUnder18(userClient)) return ageRestrictedResponse(cors);
   const entitled = await userHasAscendaPro(userClient);
   if (entitled === false) return fail('unauthorized', 401);
 

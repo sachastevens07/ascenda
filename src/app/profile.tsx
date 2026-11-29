@@ -78,6 +78,7 @@ import {
   fetchPeriodLogs,
   withdrawPeriodLogConsent,
 } from '@/lib/periodLog';
+import { useUnder18 } from '@/lib/ageMode';
 import { LIFE_STAGE_CONSENT_SCREEN, LIFE_STAGE_SCREEN } from '@/lib/onboardingContent';
 import {
   WEIGHT_UNITS,
@@ -196,6 +197,8 @@ export default function ProfileScreen() {
   const [hideAchievements, setHideAchievements] = useState(false);
   const [hideQuote, setHideQuote] = useState(false);
   const [hideMacros, setHideMacros] = useState(false);
+  // 16 and 17: 18+ features are hidden; anything already on can still be turned off.
+  const under18 = useUnder18();
   const [photosEnabled, setPhotosEnabled] = useState(false);
   const [welcomeBackPreview, setWelcomeBackPreview] = useState(false);
   const [handOffPreview, setHandOffPreview] = useState(false);
@@ -878,15 +881,17 @@ export default function ProfileScreen() {
                 subtitle={reminderPrefs.weeklySummary ? 'On' : 'Off'}
                 onPress={() => void toggleWeeklySummary()}
               />
-              <SettingsRow
-                title={reminderCopy.settings.offers}
-                subtitle={
-                  reminderPrefs.marketingOptIn
-                    ? `On. ${reminderCopy.settings.offers_help}`
-                    : reminderCopy.settings.offers_help
-                }
-                onPress={() => void toggleMarketing()}
-              />
+              {!under18 ? (
+                <SettingsRow
+                  title={reminderCopy.settings.offers}
+                  subtitle={
+                    reminderPrefs.marketingOptIn
+                      ? `On. ${reminderCopy.settings.offers_help}`
+                      : reminderCopy.settings.offers_help
+                  }
+                  onPress={() => void toggleMarketing()}
+                />
+              ) : null}
               <View ref={timeRowRef} collapsable={false}>
                 <SettingsRow
                   title={reminderCopy.settings.default_time}
@@ -898,77 +903,85 @@ export default function ProfileScreen() {
             </SettingsGroup>
           ) : null}
 
-          <SettingsGroup title="Coach">
-            <SettingsRow
-              title="Coach preferences"
-              subtitle="Exercises and kit Coach should skip"
-              onPress={() => router.push('/coach-preferences' as Href)}
-              last
-            />
-          </SettingsGroup>
+          {!under18 ? (
+            <SettingsGroup title="Coach">
+              <SettingsRow
+                title="Coach preferences"
+                subtitle="Exercises and kit Coach should skip"
+                onPress={() => router.push('/coach-preferences' as Href)}
+                last
+              />
+            </SettingsGroup>
+          ) : null}
 
           <SettingsGroup title="Privacy">
-            <SettingsRow
-              title={privacySettingsCopy.hide_macros}
-              subtitle={hideMacros ? 'Hidden on recipe pages' : 'Shown on recipe pages when numbers are ready'}
-              onPress={() => {
-                const next = !hideMacros;
-                setHideMacros(next);
-                saveHideMacros(next).catch((error) => {
-                  setHideMacros(!next);
-                  showDialog(
-                    'Couldn’t save that',
-                    error instanceof Error ? error.message : 'Check your connection and try again.'
-                  );
-                });
-              }}
-            />
-            <SettingsRow
-              title={privacySettingsCopy.photos}
-              subtitle={
-                photosEnabled
-                  ? 'On. Turning this off hides the card. Photos stay until you delete them.'
-                  : 'Off. Switch on here if you want a private photo card on Activity.'
-              }
-              onPress={() => {
-                if (photosEnabled) {
-                  setPhotosEnabled(false);
-                  savePhotosEnabled(false).catch((error) => {
-                    setPhotosEnabled(true);
+            {!under18 ? (
+              <SettingsRow
+                title={privacySettingsCopy.hide_macros}
+                subtitle={hideMacros ? 'Hidden on recipe pages' : 'Shown on recipe pages when numbers are ready'}
+                onPress={() => {
+                  const next = !hideMacros;
+                  setHideMacros(next);
+                  saveHideMacros(next).catch((error) => {
+                    setHideMacros(!next);
                     showDialog(
-                      'Could not save that',
+                      'Couldn’t save that',
                       error instanceof Error ? error.message : 'Check your connection and try again.'
                     );
                   });
-                  return;
+                }}
+              />
+            ) : null}
+            {!under18 || photosEnabled ? (
+              <SettingsRow
+                title={privacySettingsCopy.photos}
+                subtitle={
+                  photosEnabled
+                    ? 'On. Turning this off hides the card. Photos stay until you delete them.'
+                    : 'Off. Switch on here if you want a private photo card on Activity.'
                 }
-                void hasPhotosConsent().then((ok) => {
-                  if (!ok) {
-                    router.push('/photos-consent' as Href);
+                onPress={() => {
+                  if (photosEnabled) {
+                    setPhotosEnabled(false);
+                    savePhotosEnabled(false).catch((error) => {
+                      setPhotosEnabled(true);
+                      showDialog(
+                        'Could not save that',
+                        error instanceof Error ? error.message : 'Check your connection and try again.'
+                      );
+                    });
                     return;
                   }
-                  setPhotosEnabled(true);
-                  savePhotosEnabled(true).catch((error) => {
-                    setPhotosEnabled(false);
-                    showDialog(
-                      'Could not save that',
-                      error instanceof Error ? error.message : 'Check your connection and try again.'
-                    );
+                  void hasPhotosConsent().then((ok) => {
+                    if (!ok) {
+                      router.push('/photos-consent' as Href);
+                      return;
+                    }
+                    setPhotosEnabled(true);
+                    savePhotosEnabled(true).catch((error) => {
+                      setPhotosEnabled(false);
+                      showDialog(
+                        'Could not save that',
+                        error instanceof Error ? error.message : 'Check your connection and try again.'
+                      );
+                    });
                   });
-                });
-              }}
-            />
-            <SettingsRow
-              title={PERIOD_LOG.privacyTitle}
-              subtitle={periodLogOn ? PERIOD_LOG.privacyOn : PERIOD_LOG.privacyOff}
-              onPress={() => {
-                if (periodLogOn) {
-                  requestTurnOffPeriodLog();
-                  return;
-                }
-                router.push('/period-log-consent' as Href);
-              }}
-            />
+                }}
+              />
+            ) : null}
+            {!under18 || periodLogOn ? (
+              <SettingsRow
+                title={PERIOD_LOG.privacyTitle}
+                subtitle={periodLogOn ? PERIOD_LOG.privacyOn : PERIOD_LOG.privacyOff}
+                onPress={() => {
+                  if (periodLogOn) {
+                    requestTurnOffPeriodLog();
+                    return;
+                  }
+                  router.push('/period-log-consent' as Href);
+                }}
+              />
+            ) : null}
             {periodLogOn && periodNotes.length > 0 ? (
               <SettingsRow
                 title={PERIOD_LOG.insightsPrivacyTitle}

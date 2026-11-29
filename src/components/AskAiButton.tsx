@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-nat
 import { AppText } from '@/components/ui';
 import { useTheme } from '@/constants/theme';
 import { openCoach, type CoachContextType } from '@/lib/coach';
+import { useUnder18 } from '@/lib/ageMode';
 import { aiCopy } from '@/lib/copy';
 import { ensureSubscribed } from '@/lib/paywall';
 
@@ -22,6 +23,8 @@ export function AskAiButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const { colours } = useTheme();
+  const under18 = useUnder18();
+  if (under18) return null;
   return (
     <Pressable
       onPress={() => {

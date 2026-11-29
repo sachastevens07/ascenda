@@ -430,6 +430,8 @@ export const machineCopy = microcopy.strings.machines;
 
 /** Coach UI leftovers still used for safety cards and a few labels. Prompts stay in content/ai. */
 export const aiCopy = microcopy.strings.ai;
+/** Under-18 protected mode (minimum age 16, decided 29 November 2026). */
+export const under18Copy = microcopy.strings.under_18;
 
 /** AI5 monthly recap. Stats stay in the app. Story from the Edge Function or the template. */
 export const recapCopy = microcopy.strings.recap;

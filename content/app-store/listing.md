@@ -68,7 +68,7 @@ Evoluma is a subscription app. You can download it and get your personalised pla
 • Manage or cancel anytime in your Apple Account settings
 • If your subscription ends, your history and personal bests stay yours and you can export them
 
-Evoluma is for adults aged 18 and over. It gives general fitness guidance and is not medical advice. Please check with your GP before starting if you're pregnant, injured or have a health condition.
+Evoluma is for people aged 16 and over (Evoluma Coach is for 18 and over). It gives general fitness guidance and is not medical advice. Please check with your GP before starting if you're pregnant, injured or have a health condition.
 
 Terms of Use: [TERMS_URL]
 Privacy Policy: [PRIVACY_URL]
@@ -95,11 +95,11 @@ The first three screenshots matter most: most people never scroll past them.
 
 ## Category and age rating
 - Primary category: **Health & Fitness**. Secondary: **Lifestyle** (optional).
-- Age rating: answer Apple's questionnaire honestly (it will probably give a low rating, as there's no mature content). Because Evoluma is for adults only, consider choosing a higher age rating than the minimum, up to 18+, so the store matches your 18+ terms. Check the option in App Store Connect when you get there.
+- Age rating: answer Apple's questionnaire honestly (it will probably give a low rating, as there's no mature content). Evoluma's minimum age is 16 (decided 29 November 2026), so choose 16+ if App Store Connect offers it, so the store matches the terms. Check the options when you get there.
 
 ## App Review notes (for Apple's reviewer)
 ```
-Evoluma is a strength-training app for adult women (18+). Users confirm their age at the start of onboarding.
+Evoluma is a strength-training app for women aged 16 and over. Users choose an age range at the start of onboarding (under 16 cannot continue). Users who choose 16 or 17 get a protected mode: Evoluma Coach (AI), progress photos, the period log, life stage, calorie and macro numbers, analytics and promotional notifications are all off.
 
 Demo account (with an active sandbox subscription):
 Email: [DEMO_EMAIL]

@@ -65,6 +65,7 @@ import {
 import { applyBusyGymPlanToDay, remainingBusyGymItems, toBusyGymRemaining, type BusyGymPlan } from '@/lib/busyGym';
 import { fetchBusyGymSlots } from '@/lib/busyGymFix';
 import { COACH_UI, openCoach, takeCoachPlan } from '@/lib/coach';
+import { useUnder18 } from '@/lib/ageMode';
 import { cardioSession } from '@/lib/cardio';
 import { contentDayFor, contentRoutine } from '@/lib/contentRoutines';
 import { finisherForDay } from '@/lib/completeWeek';
@@ -308,6 +309,7 @@ export default function SessionScreen() {
   const id = Array.isArray(idParam) ? idParam[0] : idParam;
   const insets = useSafeAreaInsets();
   const { colours, spacing, radius, shadow } = useTheme();
+  const under18 = useUnder18();
   const weightUnit = useWeightUnit();
   const { profile } = useProfile();
   const answers = getQuizAnswers(profile);
@@ -2198,13 +2200,15 @@ export default function SessionScreen() {
         ) : (
           <>
             <MenuHeader label={day.name} detail={loggerCopy.today_only_note} />
-            <MenuRow
-              label={loggerCopy.header_menu.taken}
-              onPress={() => {
-                closeMenu();
-                afterMenusClosed(() => openBusyGym(null));
-              }}
-            />
+            {!under18 ? (
+              <MenuRow
+                label={loggerCopy.header_menu.taken}
+                onPress={() => {
+                  closeMenu();
+                  afterMenusClosed(() => openBusyGym(null));
+                }}
+              />
+            ) : null}
             {weekDays.length > 1 ? (
               <MenuRow
                 label={loggerCopy.header_menu.different_day}
@@ -2249,14 +2253,16 @@ export default function SessionScreen() {
                 afterMenusClosed(() => openSwap(item));
               }}
             />
-            <MenuRow
-              label={loggerCopy.header_menu.taken}
-              onPress={() => {
-                const equipment = slotMenuItem?.exercise.equipment ?? null;
-                setSlotMenuItem(null);
-                afterMenusClosed(() => openBusyGym(equipment));
-              }}
-            />
+            {!under18 ? (
+              <MenuRow
+                label={loggerCopy.header_menu.taken}
+                onPress={() => {
+                  const equipment = slotMenuItem?.exercise.equipment ?? null;
+                  setSlotMenuItem(null);
+                  afterMenusClosed(() => openBusyGym(equipment));
+                }}
+              />
+            ) : null}
             <MenuRow
               label={loggerCopy.exercise_menu.remove}
               danger

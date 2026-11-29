@@ -24,6 +24,8 @@ import {
 import { recordLevelChange } from '@/lib/levelUp';
 import { deleteAllProgressPhotoFiles } from '@/lib/progressPhotos';
 import { setPreferredSessionMinutes } from '@/lib/sessionFit';
+import { setUnder18 } from '@/lib/ageMode';
+import { isUnder18Band } from '@/lib/onboardingAnswers';
 import { supabase } from '@/lib/supabase';
 
 export {
@@ -1056,6 +1058,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const isLoading = loaded === null || loaded.userId !== userId;
   // Routine days are fitted to her chosen session length (sessionFit.ts).
   setPreferredSessionMinutes(isLoading ? null : (loaded?.profile?.session_minutes ?? null));
+  const ageBand = isLoading ? undefined : (loaded?.profile?.age_band ?? null);
+  useEffect(() => {
+    // Signed out: off. A null age range (onboarding not saved yet) leaves onboarding's own setting alone.
+    if (!userId) setUnder18(false);
+    else if (typeof ageBand === 'string') setUnder18(isUnder18Band(ageBand));
+  }, [ageBand, userId]);
 
   return (
     <ProfileContext.Provider

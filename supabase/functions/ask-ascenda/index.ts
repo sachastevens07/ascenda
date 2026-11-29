@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { bypassAiLimit } from '../_shared/aiQuota.ts';
-import { userHasAscendaPro } from '../_shared/entitlement.ts';
+import { ageRestrictedResponse, userHasAscendaPro, userIsUnder18 } from '../_shared/entitlement.ts';
 
 /**
  * AI4 Ask Evoluma. Coach chat grounded in her plan, last sessions and
@@ -496,6 +496,7 @@ Deno.serve(async (req) => {
     return fail('unauthorized', 401);
   }
 
+  if (await userIsUnder18(userClient)) return ageRestrictedResponse(cors);
   const entitled = await userHasAscendaPro(userClient);
   if (entitled === false) {
     console.log('ask-ascenda not entitled');

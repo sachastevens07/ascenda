@@ -5,9 +5,15 @@ import type { Equipment } from '@/lib/exercises';
 import type { Confidence, GymExperience, QuizAnswers, SessionMinutes } from '@/lib/profile';
 import type { StreakGoal } from '@/lib/activityStats';
 
-export const AGE_BANDS = ['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'] as const;
+/** Minimum age is 16 (decided 29 November 2026). Under 16 is blocked and never stored. */
+export const AGE_BANDS = ['under_16', '16_17', '18_24', '25_34', '35_44', '45_54', '55_plus'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
-export type StoredAgeBand = Exclude<AgeBand, 'under_18'>;
+export type StoredAgeBand = Exclude<AgeBand, 'under_16'>;
+
+/** 16 and 17-year-olds get the protected mode (no Coach, photos, period log, life stage, macros, analytics or offers). */
+export function isUnder18Band(band: unknown): boolean {
+  return band === '16_17';
+}
 
 export const CARDIO_PREFERENCES = ['love', 'fine', 'avoid'] as const;
 export type CardioPreference = (typeof CARDIO_PREFERENCES)[number];
@@ -106,7 +112,7 @@ export function parseAgeBand(value: unknown): AgeBand | null {
 
 export function parseStoredAgeBand(value: unknown): StoredAgeBand | null {
   const band = parseAgeBand(value);
-  return band && band !== 'under_18' ? band : null;
+  return band && band !== 'under_16' ? band : null;
 }
 
 export function parseCardioPreference(value: unknown): CardioPreference | null {

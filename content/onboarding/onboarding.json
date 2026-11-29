@@ -37,11 +37,15 @@
       "id": "age",
       "type": "single_choice",
       "title": "Nice to meet you, {name}. How old are you?",
-      "why_we_ask": "Evoluma is designed for adults, and it helps us pitch your plan at the right pace.",
+      "why_we_ask": "Evoluma is for people aged 16 and over, and it helps us pitch your plan at the right pace.",
       "options": [
         {
-          "value": "under_18",
-          "label": "Under 18"
+          "value": "under_16",
+          "label": "Under 16"
+        },
+        {
+          "value": "16_17",
+          "label": "16 or 17"
         },
         {
           "value": "18_24",
@@ -67,13 +71,13 @@
       "stores_to": "profiles.age_band",
       "privacy_note": "We only store an age range, never your date of birth.",
       "blocked_values": {
-        "under_18": {
-          "inline_message_title": "Evoluma is for adults",
-          "inline_message": "Our plans are designed for people aged 18 and over, so we can't set you up just yet. A PE teacher or a qualified coach at your local leisure centre can help you get started safely.",
+        "under_16": {
+          "inline_message_title": "Evoluma is for 16 and over",
+          "inline_message": "Our plans are designed for people aged 16 and over, so we can't set you up just yet. A PE teacher or a qualified coach at your local leisure centre can help you get started safely.",
           "continue_disabled": true
         }
       },
-      "note_for_dev": "Asked before any other personal data. If Under 18 is selected: show the inline message below the options, keep Continue disabled, store nothing and send no analytics events with answers. She can change her selection (for mis-taps), but never show 'are you sure?' or any hint about changing it.",
+      "note_for_dev": "Asked before any other personal data. If Under 16 is selected: show the inline message below the options, keep Continue disabled, store nothing and send no analytics events with answers. She can change her selection (for mis-taps), but never show 'are you sure?' or any hint about changing it. 16 or 17 (decided 29 November 2026) is stored as 16_17 and turns on the under-18 protected mode (no progress photos, period log, life stage, calorie and macro numbers, Coach, analytics or promotional notifications).",
       "section": "you",
       "hero_icon": "sparkles-outline"
     },
@@ -815,7 +819,7 @@
       "type": "disclaimer",
       "title": "Train safely",
       "source": "AGENTS.md Safety disclaimer (current version)",
-      "checkbox": "I've read this and I'm 18 or over",
+      "checkbox": "I've read this and I'm 16 or over",
       "button": "Continue",
       "section": "setup",
       "eyebrow": "ONE LAST THING"

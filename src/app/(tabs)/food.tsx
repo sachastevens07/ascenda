@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import { useTheme } from '@/constants/theme';
 import { openCoach } from '@/lib/coach';
+import { useUnder18 } from '@/lib/ageMode';
 import { aiCopy, foodCopy } from '@/lib/copy';
 import {
   MEAL_TYPE_TILES,
@@ -44,6 +45,7 @@ export default function FoodScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { colours, radius } = useTheme();
+  const under18 = useUnder18();
   const tileWidth = width * 0.38;
   const cardWidth = width * 0.72;
   const collections = visibleCollections();
@@ -141,6 +143,7 @@ export default function FoodScreen() {
               />
             </View>
 
+            {!under18 ? (
             <Pressable
               onPress={() =>
                 openCoach({
@@ -166,6 +169,7 @@ export default function FoodScreen() {
               </View>
               <Ionicons name="chevron-forward" size={20} color={colours.brand} />
             </Pressable>
+            ) : null}
 
             {fuel ? (
               <View>
