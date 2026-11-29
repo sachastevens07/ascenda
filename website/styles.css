@@ -179,3 +179,27 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px
 .qa div{padding:0 0 16px;color:var(--ink2)}
 @media(max-width:860px){.doc .wrap{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;flex-wrap:wrap;gap:6px}.toc b{width:100%}.toc a{background:var(--surface);border:1px solid var(--line)}}
 @media print{.top,.toc,footer{display:none}.doc .wrap{display:block}body{background:#fff}}
+
+/* Scroll reveal (front page). Hidden only once JS has loaded, so nothing is lost without it. */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .feature .pic.rv{transform:translateY(28px) scale(.96)}
+.js .feature.flip .pic.rv{transform:translateY(28px) scale(.96)}
+.js .close.rv{transform:translateY(36px) scale(.98)}
+.js .rv.in{opacity:1;transform:none}
+.pic{overflow:hidden;border-radius:var(--r)}
+.pic img{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.js .pic.rv img{transform:scale(1.08)}
+.js .pic.rv.in img{transform:none}
+.vals div{transition:border-color 1s ease .3s}
+.js .vals .rv.in{border-top-color:var(--coral)}
+/* Hero: headline and photo on load, then the session bar fills */
+.hero h1{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero .eyebrow{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero .photo>img{animation:settle 1.2s cubic-bezier(.2,.7,.2,1) both}
+.bar i{animation:fill 1.4s cubic-bezier(.2,.7,.2,1) .9s both}
+@keyframes settle{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}to{width:62%}}
+@media(prefers-reduced-motion:reduce){
+  .js .rv,.js .pic.rv img{opacity:1;transform:none;transition:none}
+  .hero h1,.hero .eyebrow,.hero .photo>img,.bar i{animation:none}
+}

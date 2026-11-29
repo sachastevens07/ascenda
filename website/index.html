@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preload" href="fonts/Fraunces_600SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -74,7 +75,7 @@
 
     <div class="feature">
       <div class="pic"><img src="images/machines-cover.jpg" alt="A woman adjusting the seat on a gym machine" width="1000" height="750" loading="lazy"></div>
-      <div>
+      <div class="txt">
         <h3>A guide for every exercise</h3>
         <p>Every exercise has a short demo and a first-time guide written for the gym floor.</p>
         <ul><li>Where to find it and how to set it up</li><li>How it should feel, in plain English</li><li>Close swaps if it's taken, never a random different movement</li></ul>
@@ -83,7 +84,7 @@
 
     <div class="feature flip">
       <div class="pic"><img src="images/hero-learn.jpg" alt="A woman checking her phone on a bench between sets" width="1000" height="750" loading="lazy"></div>
-      <div>
+      <div class="txt">
         <h3>Log a session in seconds</h3>
         <p>Your weights from last time are already filled in. Tick your sets, rest with the built-in timer and get a suggestion when you're ready to go up.</p>
         <ul><li>Warm-ups built in</li><li>Swap or skip an exercise for today only</li><li>Notes that are there next time</li></ul>
@@ -92,7 +93,7 @@
 
     <div class="feature">
       <div class="pic"><img src="images/hero-programmes.jpg" alt="Two women training with dumbbells in a bright gym" width="1000" height="750" loading="lazy"></div>
-      <div>
+      <div class="txt">
         <h3>Routines with a finish line</h3>
         <p>From a first plan with dumbbells and a bench to your first barbell lifts, every routine has phases, a goal and a coach note for each day.</p>
         <ul><li>Filter by days a week, level, goal and equipment</li><li>A planner that shows exactly what's coming up</li><li>Cardio sessions on the gym machines, or build your own</li></ul>
@@ -101,7 +102,7 @@
 
     <div class="feature flip">
       <div class="pic"><img src="images/hero-home-done.jpg" alt="A smiling woman resting after a gym session" width="1000" height="750" loading="lazy"></div>
-      <div>
+      <div class="txt">
         <h3>See yourself get stronger</h3>
         <p>Personal bests, checkpoint weeks that compare where you started with where you are now, and a few wins after every session.</p>
         <ul><li>Gym unlocked: badges for every first, from your first machine to your first barbell lift</li><li>A weekly streak where one session keeps your week going</li></ul>
@@ -177,6 +178,21 @@
 </footer>
 <script>
 {const t=document.getElementById('top');const on=()=>t.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',on,{passive:true});on();}
+{
+  // Scroll reveal: items fade and rise into place as they come into view, siblings one after another.
+  const sel='.hero .lead,.hero .cta-row,.hero .ticks,.head,.steps li,.feature .pic,.feature .txt,.grid>div,.vals>div,.plan,.small-print,.close';
+  const items=[...document.querySelectorAll(sel)];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm&&'IntersectionObserver' in window&&items.length){
+    for(const el of items){
+      el.classList.add('rv');
+      const sibs=[...el.parentElement.children].filter(c=>c.matches(sel));
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),5)*90+'ms';
+    }
+    const io=new IntersectionObserver((es)=>{for(const e of es){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}},{rootMargin:'0px 0px -10% 0px',threshold:0.12});
+    items.forEach((el)=>io.observe(el));
+  }
+}
 </script>
 </body>
 </html>

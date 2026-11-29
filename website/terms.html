@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preload" href="fonts/Fraunces_600SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,6 +88,21 @@
 </footer>
 <script>
 {const t=document.getElementById('top');const on=()=>t.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',on,{passive:true});on();}
+{
+  // Scroll reveal: items fade and rise into place as they come into view, siblings one after another.
+  const sel='.hero .lead,.hero .cta-row,.hero .ticks,.head,.steps li,.feature .pic,.feature .txt,.grid>div,.vals>div,.plan,.small-print,.close';
+  const items=[...document.querySelectorAll(sel)];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm&&'IntersectionObserver' in window&&items.length){
+    for(const el of items){
+      el.classList.add('rv');
+      const sibs=[...el.parentElement.children].filter(c=>c.matches(sel));
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),5)*90+'ms';
+    }
+    const io=new IntersectionObserver((es)=>{for(const e of es){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}},{rootMargin:'0px 0px -10% 0px',threshold:0.12});
+    items.forEach((el)=>io.observe(el));
+  }
+}
 </script>
 </body>
 </html>
