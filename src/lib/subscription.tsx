@@ -337,13 +337,18 @@ async function updateBillingReminders(input: {
 }
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
+  const { session, isLoading: authLoading } = useAuth();
   const { showDevTools } = useDevTools();
   const userId = session?.user.id ?? null;
   const isAvailable = configureOnce();
   const [info, setInfo] = useState<CustomerInfo | null>(null);
   const [catalog, setCatalog] = useState<{ priceString: string; isAnnual: boolean } | null>(null);
-  const [isLoading, setIsLoading] = useState(isAvailable);
+  // Whose subscription `info` belongs to (undefined until the first load finishes).
+  // 29 November 2026: loading used to end before sign-in had restored her session, so for a
+  // moment every subscriber looked unsubscribed on start-up and the paywall opened. Now it is
+  // still loading until the plan for the signed-in user (or "no user") has actually arrived.
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
+  const isLoading = isAvailable && (authLoading || loadedFor !== userId);
   const [devOverride, setDevOverrideState] = useState<DevOverride>('off');
 
   useEffect(() => {
@@ -366,9 +371,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   // Ties purchases to her Supabase account, so Pro follows her to a new phone.
   useEffect(() => {
-    if (!isAvailable) return;
+    if (!isAvailable || authLoading) return;
     let isCurrent = true;
-    setIsLoading(true);
     (async () => {
       try {
         if (userId) {
@@ -381,15 +385,18 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
           if (!anonymous) await Purchases.logOut().catch(() => {});
         }
       } catch {
-        if (isCurrent) setInfo(null);
+        // Offline or RevenueCat unreachable: use the last plan this phone saw rather than
+        // locking her out.
+        const cached = userId ? await Purchases.getCustomerInfo().catch(() => null) : null;
+        if (isCurrent) setInfo(cached);
       } finally {
-        if (isCurrent) setIsLoading(false);
+        if (isCurrent) setLoadedFor(userId);
       }
     })();
     return () => {
       isCurrent = false;
     };
-  }, [isAvailable, userId]);
+  }, [isAvailable, authLoading, userId]);
 
   const productId = productIdFromInfo(info);
 
