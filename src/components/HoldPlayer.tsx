@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Modal, StyleSheet, Vibration, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ExerciseMediaPlayer } from '@/components/ExerciseMediaPlayer';
 import { AppText, IconButton, PrimaryButton, ProgressRing, TextButton } from '@/components/ui';
 import { ExerciseThumb } from '@/components/ui/ExerciseThumb';
 import { useTheme } from '@/constants/theme';
+import { lightTap } from '@/lib/haptics';
 import { formatHoldShort } from '@/lib/stretches';
 import type { HoldPlayStep } from '@/lib/warmupBlocks';
 import { formatClock } from '@/lib/workoutLog';
 import { useNow } from '@/lib/workout';
 
-const RING_SIZE = 180;
+const RING_SIZE = 132;
 
+/**
+ * Warm-up and cool-down player (redesigned 29 November 2026): a progress bar of every move,
+ * the move's demo full width, its name and cue, then one clear target (a countdown ring for
+ * holds, a big rep count for reps), what's next, and one main button with Back and Skip.
+ */
 export function HoldPlayer({
   title,
   steps,
@@ -24,6 +32,7 @@ export function HoldPlayer({
   onComplete: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { colours, spacing, radius } = useTheme();
   const [index, setIndex] = useState(0);
   const [running, setRunning] = useState(true);
@@ -33,15 +42,14 @@ export function HoldPlayer({
   const step = steps[index] ?? null;
   const timed = Boolean(step?.durationSeconds);
   const now = useNow(running && timed, 200);
-  const remaining = timed && step?.durationSeconds
-    ? Math.max(0, Math.ceil((endsAt - now) / 1000))
-    : 0;
+  const remaining = timed && step?.durationSeconds ? Math.max(0, Math.ceil((endsAt - now) / 1000)) : 0;
   const holdDone = timed && remaining <= 0;
   const isLast = index >= steps.length - 1;
   const nextStep = steps[index + 1] ?? null;
-  const ringProgress = !timed || !step?.durationSeconds
-    ? 1
-    : Math.min(1, 1 - remaining / step.durationSeconds);
+  const ringProgress = !timed || !step?.durationSeconds ? 1 : Math.min(1, 1 - remaining / step.durationSeconds);
+
+  const mediaWidth = windowWidth - 48;
+  const mediaHeight = Math.round(Math.min(windowHeight * 0.3, mediaWidth * 0.72));
 
   const startHold = useCallback((next: HoldPlayStep) => {
     if (next.durationSeconds) {
@@ -58,29 +66,21 @@ export function HoldPlayer({
     setRunning(false);
   }, [holdDone, running]);
 
-  function goNext() {
-    const next = steps[index + 1];
+  function goTo(nextIndex: number) {
+    const next = steps[nextIndex];
     if (!next) {
       onComplete();
       return;
     }
-    setIndex((current) => current + 1);
+    lightTap();
+    setIndex(nextIndex);
     startHold(next);
-  }
-
-  function skipHold() {
-    goNext();
   }
 
   function togglePause() {
     if (!timed) return;
-    if (running) {
-      setRunning(false);
-      setEndsAt(Date.now() + remaining * 1000);
-      return;
-    }
     setEndsAt(Date.now() + remaining * 1000);
-    setRunning(true);
+    setRunning((current) => !current);
   }
 
   if (!step) return null;
@@ -88,101 +88,134 @@ export function HoldPlayer({
   const primaryLabel = timed
     ? holdDone
       ? isLast
-        ? 'Finish'
-        : 'Next hold'
+        ? 'Finish warm-up'
+        : 'Next move'
       : running
         ? 'Pause'
         : 'Resume'
     : isLast
-      ? 'Finish'
-      : 'Done';
+      ? 'Finish warm-up'
+      : 'Done, next move';
+  const finishLabel = title.toLowerCase().startsWith('cool') ? 'Finish cool-down' : 'Finish warm-up';
+  const label = primaryLabel === 'Finish warm-up' ? finishLabel : primaryLabel;
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View
         style={[
           styles.screen,
-          {
-            backgroundColor: colours.bg,
-            paddingTop: insets.top + 8,
-            paddingBottom: insets.bottom + 24,
-          },
+          { backgroundColor: colours.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 },
         ]}>
         <View style={styles.topBar}>
-          <IconButton
-            icon="chevron-down"
-            variant="muted"
-            accessibilityLabel="Close"
-            onPress={onClose}
-          />
+          <IconButton icon="close" variant="muted" accessibilityLabel="Close" onPress={onClose} />
           <AppText variant="eyebrow" style={{ color: colours.accent, flex: 1, textAlign: 'center' }}>
             {title}
           </AppText>
-          <View style={styles.spacer} />
-        </View>
-
-        <View style={[styles.thumb, { backgroundColor: colours.surfaceMuted, borderRadius: radius.lg }]}>
-          <ExerciseThumb
-            exercise={{ id: step.exerciseId, equipment: step.equipment }}
-            size={72}
-          />
-        </View>
-
-        <AppText variant="eyebrow" style={{ color: colours.accent, marginTop: spacing.md }}>
-          {timed ? `Hold ${index + 1} of ${steps.length}` : `Move ${index + 1} of ${steps.length}`}
-        </AppText>
-        <AppText variant="title1" style={{ color: colours.ink, marginTop: spacing.xs }}>
-          {step.name}
-        </AppText>
-        <AppText variant="body" style={{ color: colours.ink, marginTop: spacing.sm }}>
-          {step.cue}
-        </AppText>
-        {step.note ? (
-          <AppText variant="bodySm" style={{ color: colours.inkMuted, marginTop: 6 }}>
-            {step.note}
+          <AppText
+            variant="bodySm"
+            style={[styles.counter, { color: colours.inkMuted, fontVariant: ['tabular-nums'] }]}>
+            {index + 1}/{steps.length}
           </AppText>
+        </View>
+
+        <View style={styles.progress}>
+          {steps.map((item, stepIndex) => (
+            <View
+              key={item.key}
+              style={[
+                styles.segment,
+                {
+                  backgroundColor:
+                    stepIndex < index ? colours.brand : stepIndex === index ? colours.accent : colours.border,
+                },
+              ]}
+            />
+          ))}
+        </View>
+
+        <Animated.View
+          key={`media-${step.key}`}
+          entering={FadeIn.duration(250)}
+          style={[
+            styles.media,
+            { width: mediaWidth, height: mediaHeight, borderRadius: radius.xl, backgroundColor: colours.surfaceMuted },
+          ]}>
+          <ExerciseMediaPlayer
+            exerciseId={step.exerciseId}
+            width={mediaWidth}
+            height={mediaHeight}
+            fallback={<ExerciseThumb exercise={{ id: step.exerciseId, equipment: step.equipment }} size={112} />}
+          />
+        </Animated.View>
+
+        <Animated.View key={`text-${step.key}`} entering={FadeInDown.duration(300)} style={{ marginTop: spacing.md }}>
+          <AppText variant="title1" style={{ color: colours.ink }}>
+            {step.name}
+          </AppText>
+          <AppText variant="body" style={{ color: colours.inkMuted, marginTop: 6 }}>
+            {step.cue}
+          </AppText>
+          {step.note ? (
+            <AppText variant="bodySm" style={{ color: colours.inkMuted, marginTop: 6 }}>
+              {step.note}
+            </AppText>
+          ) : null}
+        </Animated.View>
+
+        <View style={styles.target}>
+          {timed ? (
+            <ProgressRing progress={ringProgress} size={RING_SIZE} stroke={8}>
+              <AppText variant="number" style={{ color: colours.ink, fontVariant: ['tabular-nums'] }}>
+                {formatClock(remaining)}
+              </AppText>
+            </ProgressRing>
+          ) : (
+            <View style={[styles.reps, { backgroundColor: colours.brandSoft, borderRadius: radius.xl }]}>
+              <AppText variant="number" style={{ color: colours.brand }}>
+                {step.repsLabel ?? ''}
+              </AppText>
+            </View>
+          )}
+        </View>
+
+        {nextStep ? (
+          <View style={[styles.next, { backgroundColor: colours.surface, borderRadius: radius.lg }]}>
+            <ExerciseThumb exercise={{ id: nextStep.exerciseId, equipment: nextStep.equipment }} size={40} />
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={{ color: colours.inkMuted }}>
+                Up next
+              </AppText>
+              <AppText variant="bodyStrong" style={{ color: colours.ink }} numberOfLines={1}>
+                {nextStep.name}
+                {nextStep.durationSeconds
+                  ? ` · ${formatHoldShort(nextStep.durationSeconds)}`
+                  : nextStep.repsLabel
+                    ? ` · ${nextStep.repsLabel}`
+                    : ''}
+              </AppText>
+            </View>
+          </View>
         ) : null}
 
-        <View style={styles.ringWrap}>
-          <ProgressRing progress={ringProgress} size={RING_SIZE} stroke={10}>
-            <AppText variant="number" style={{ color: colours.ink, fontVariant: ['tabular-nums'] }}>
-              {timed ? formatClock(remaining) : step.repsLabel ?? ''}
-            </AppText>
-          </ProgressRing>
-        </View>
-
         <PrimaryButton
-          label={primaryLabel}
+          label={label}
           onPress={() => {
             if (!timed || holdDone) {
-              goNext();
+              goTo(index + 1);
               return;
             }
             togglePause();
           }}
         />
-        {timed && !holdDone ? (
-          <TextButton label="Skip" onPress={skipHold} style={{ alignSelf: 'center' }} />
-        ) : null}
-        {nextStep ? (
-          <AppText variant="bodySm" style={{ color: colours.inkMuted, textAlign: 'center', marginTop: spacing.sm }}>
-            Next: {nextStep.name}
-            {nextStep.durationSeconds
-              ? ` · ${formatHoldShort(nextStep.durationSeconds)}`
-              : nextStep.repsLabel
-                ? ` · ${nextStep.repsLabel}`
-                : ''}
-          </AppText>
-        ) : (
-          <AppText variant="bodySm" style={{ color: colours.inkMuted, textAlign: 'center', marginTop: spacing.sm }}>
-            Last move
-          </AppText>
-        )}
-        <Pressable onPress={onClose} hitSlop={8} style={{ alignSelf: 'center', marginTop: 8 }}>
-          <AppText variant="bodySm" style={{ color: colours.inkMuted }}>
-            Close without finishing
-          </AppText>
-        </Pressable>
+        <View style={styles.secondary}>
+          <TextButton
+            label="Back"
+            onPress={() => goTo(index - 1)}
+            disabled={index === 0}
+            style={{ opacity: index === 0 ? 0 : 1 }}
+          />
+          {timed && !holdDone ? <TextButton label="Skip" onPress={() => goTo(index + 1)} /> : <View />}
+        </View>
       </View>
     </Modal>
   );
@@ -198,22 +231,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  spacer: {
+  counter: {
     width: 40,
-    height: 40,
+    textAlign: 'right',
   },
-  thumb: {
-    width: '100%',
-    aspectRatio: 16 / 10,
-    maxHeight: 140,
+  progress: {
+    flexDirection: 'row',
+    gap: 6,
     marginTop: 12,
+  },
+  segment: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+  },
+  media: {
+    marginTop: 16,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ringWrap: {
+  target: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 20,
-    flex: 1,
+    minHeight: RING_SIZE + 16,
+  },
+  reps: {
+    paddingHorizontal: 32,
+    paddingVertical: 20,
+  },
+  next: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    marginBottom: 12,
+  },
+  secondary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 4,
+    minHeight: 44,
+    alignItems: 'center',
   },
 });

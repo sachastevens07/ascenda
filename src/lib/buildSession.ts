@@ -747,6 +747,8 @@ export async function startBuiltStrengthSession(plan: BuiltSession): Promise<voi
     sessionPlanFromDay(day, undefined, null, {
       warmupTemplateId: templates.warmupTemplateId,
       cooldownTemplateId: templates.cooldownTemplateId,
+      // A cardio block (e.g. "cardio at the end") shows as the logger's finisher card.
+      checkinFinisherSlug: cardioIdFromPlan(plan),
     })
   );
   openLogger(row.id);

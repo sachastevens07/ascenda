@@ -1013,9 +1013,7 @@ export default function HomeScreen() {
           <View style={[styles.banner, { backgroundColor: colours.accentSoft, borderRadius: radius.lg }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <AppText variant="bodySm" style={{ color: colours.ink }}>
-                {fillCopy(subscriptionBanners.trial_ending, {
-                  day: subscription.trialEndsAt?.toLocaleDateString('en-GB', { weekday: 'short' }) ?? '',
-                })}
+                {trialBannerText(subscription.trialEndsAt)}
               </AppText>
               <TextButton
                 label={subscriptionBanners.trial_ending_cta}
@@ -1440,6 +1438,16 @@ export default function HomeScreen() {
       </OverflowMenu>
     </View>
   );
+}
+
+/** "Your free trial ends in 2 days", counted in calendar days from today. */
+function trialBannerText(endsAt: Date | null): string {
+  if (!endsAt) return '';
+  const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.max(0, Math.round((startOfDay(endsAt) - startOfDay(new Date())) / 86_400_000));
+  if (days === 0) return subscriptionBanners.trial_ending_today;
+  if (days === 1) return subscriptionBanners.trial_ending_tomorrow;
+  return fillCopy(subscriptionBanners.trial_ending, { days });
 }
 
 const styles = StyleSheet.create({

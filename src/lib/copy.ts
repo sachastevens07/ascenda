@@ -237,6 +237,8 @@ export const foodCopy = food;
 
 export const subscriptionBanners = {
   trial_ending: subscription.banner_trial_ending,
+  trial_ending_tomorrow: subscription.banner_trial_ending_tomorrow,
+  trial_ending_today: subscription.banner_trial_ending_today,
   trial_ending_cta: subscription.banner_trial_ending_cta,
   grace: subscription.banner_grace,
   grace_cta: subscription.banner_grace_cta,

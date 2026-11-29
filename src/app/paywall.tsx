@@ -96,7 +96,10 @@ function PaywallScreenContent() {
   // From onboarding: her plan, first name and what she told us she worries about.
   const params = useLocalSearchParams<{ plan?: string; name?: string; focus?: string }>();
   const paramPlan = typeof params.plan === 'string' ? params.plan.trim() : '';
-  const firstName = typeof params.name === 'string' ? params.name.trim() : '';
+  const firstName =
+    typeof params.name === 'string' && params.name.trim()
+      ? params.name.trim()
+      : (answers?.display_name?.trim().split(/\s+/)[0] ?? '');
   const focus = typeof params.focus === 'string' ? params.focus.split(',').filter(Boolean) : [];
   const benefitRows = pickBenefits(focus);
 
@@ -246,12 +249,18 @@ function PaywallScreenContent() {
     const summary = proEntitlementSummary(info);
     const isAnnual = selected?.packageType !== 'MONTHLY';
     const days = summary.isTrial ? (trialLength ?? 7) : null;
-    const fallbackEnd = days ? new Date(Date.now() + days * 24 * 60 * 60 * 1000) : null;
+    // Dates come from today plus the plan's real length, not the store's expiry: in Apple's
+    // sandbox a 7-day trial lasts minutes and a year an hour, which showed the reminder in the
+    // past and the charge as today. On the App Store the two are the same day.
+    const endsAt = new Date();
+    if (days) endsAt.setDate(endsAt.getDate() + days);
+    else if (isAnnual) endsAt.setFullYear(endsAt.getFullYear() + 1);
+    else endsAt.setMonth(endsAt.getMonth() + 1);
     successTap();
     setWelcome({
       isTrial: summary.isTrial,
       trialDays: days,
-      endsAt: summary.expiresAt ?? fallbackEnd,
+      endsAt,
       price: selected?.product.priceString ?? '',
       isAnnual,
     });

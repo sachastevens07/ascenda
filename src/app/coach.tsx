@@ -199,10 +199,17 @@ export default function CoachScreen() {
         ? fillCopy(aiCopy.cook_message, { ingredients: typed })
         : typed;
     if (!question || busy || !ensureSubscribed()) return;
+    // Clear the box natively as well as in state: on iOS, dismissing the keyboard commits any
+    // pending autocorrect word, which put the sent text back into a multiline box.
+    inputRef.current?.clear();
+    setDraft('');
     Keyboard.dismiss();
+    setTimeout(() => {
+      inputRef.current?.clear();
+      setDraft('');
+    }, 80);
     setBusy(true);
     setNotice(null);
-    setDraft('');
     const userMessage: CoachMessage = {
       id: `local-user-${Date.now()}`,
       role: 'user',

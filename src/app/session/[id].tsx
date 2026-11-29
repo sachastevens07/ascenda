@@ -422,16 +422,16 @@ export default function SessionScreen() {
     [day, routine?.session_minutes, cooldownTemplateId]
   );
   const finisher = useMemo(() => {
-    if (!routine || !day || weekNumber == null) return null;
-    const overlay = contentRoutine(routine.slug) ?? contentRoutine(routine.id);
-    if (!overlay) return null;
-    const contentDay = contentDayFor(overlay, weekNumber, { name: day.name });
-    const planned = finisherForDay(
-      overlay,
-      weekNumber,
-      contentDay?.key ?? null,
-      profile?.cardio_preference ?? 'fine'
-    );
+    // A routine day's planned finisher, or one set for today only (a check-in, or a Coach-built
+    // session with "cardio at the end", which has no routine).
+    let planned: string | null = null;
+    if (routine && day && weekNumber != null) {
+      const overlay = contentRoutine(routine.slug) ?? contentRoutine(routine.id);
+      const contentDay = overlay ? contentDayFor(overlay, weekNumber, { name: day.name }) : null;
+      planned = overlay
+        ? finisherForDay(overlay, weekNumber, contentDay?.key ?? null, profile?.cardio_preference ?? 'fine')
+        : null;
+    }
     const slug = checkinFinisherSlug ?? planned;
     if (!slug) return null;
     const def = cardioSession(slug);

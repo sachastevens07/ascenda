@@ -121,7 +121,8 @@ const TOOLS = [
   },
   {
     name: 'build_session',
-    description: "Build a one-off session from Evoluma's library.",
+    description:
+      "Build a one-off session from Evoluma's library. Set include_finisher true whenever she asks for cardio at the end, a finisher, or to finish on the bike, treadmill or rower; it works for any length (the lifting part shrinks to make room). Exercises are picked fresh each time, so calling it again gives a different session.",
     input_schema: {
       type: 'object',
       additionalProperties: false,

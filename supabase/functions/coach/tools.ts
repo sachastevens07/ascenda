@@ -423,6 +423,160 @@ function mapKit(value: string): string {
   return value || 'full_gym';
 }
 
+// ---- build_session selection (29 November 2026) ----
+// It used to take the first exercise in the library for each pattern, so every session had a
+// goblet squat and a dead bug. Now each slot picks at random from a weighted shortlist: the lifts
+// women commonly do in the gym come first (Routine standard 12), basic bodyweight moves only
+// when the kit calls for them, and kit is mixed so not everything is dumbbells.
+
+const POPULAR = new Set([
+  'barbell-hip-thrust', 'hip-thrust-machine', 'dumbbell-hip-thrust', 'leg-press', 'smith-machine-squat',
+  'barbell-back-squat', 'hack-squat', 'dumbbell-romanian-deadlift', 'barbell-romanian-deadlift',
+  'cable-pull-through', 'bulgarian-split-squat', 'dumbbell-split-squat', 'dumbbell-reverse-lunge',
+  'walking-lunge', 'dumbbell-step-up', 'cable-glute-kickback', 'hip-abduction-machine',
+  'cable-hip-abduction', 'lat-pulldown', 'seated-cable-row', 'chest-supported-dumbbell-row',
+  'one-arm-dumbbell-row', 'assisted-pull-up', 'chest-press-machine', 'dumbbell-bench-press',
+  'incline-dumbbell-press', 'seated-dumbbell-shoulder-press', 'shoulder-press-machine',
+  'dumbbell-lateral-raise', 'cable-lateral-raise', 'face-pull', 'pallof-press', 'cable-crunch',
+  'reverse-crunch', 'hanging-knee-raise', 'triceps-pushdown', 'dumbbell-biceps-curl',
+]);
+/** Beginner basics: fine at home or with little kit, a poor pick when she has a whole gym. */
+const BASIC = new Set([
+  'bodyweight-box-squat', 'bodyweight-glute-bridge', 'bodyweight-reverse-lunge', 'incline-push-up',
+  'side-lying-hip-abduction', 'bird-dog', 'dumbbell-floor-press',
+]);
+
+/** Single-joint or light moves: fine as accessories, never the main or secondary lift. */
+const ISOLATION = new Set([
+  'leg-extension', 'pec-deck', 'reverse-pec-deck', 'dumbbell-chest-fly', 'face-pull', 'dumbbell-reverse-fly',
+  'single-leg-glute-bridge', 'bodyweight-glute-bridge', 'side-lying-hip-abduction', 'cable-glute-kickback',
+  'hip-abduction-machine', 'cable-hip-abduction', 'dumbbell-lateral-raise', 'cable-lateral-raise',
+  'seated-leg-curl', 'lying-leg-curl',
+]);
+
+/** Lifts that count as "the same one" whatever the kit (two hip thrusts in a session is too many). */
+const FAMILY_KEYS = [
+  'hip-thrust', 'romanian-deadlift', 'deadlift', 'split-squat', 'squat', 'lunge', 'glute-bridge',
+  'kickback', 'abduction', 'leg-curl', 'calf-raise', 'step-up',
+];
+function familyKey(id: string): string | null {
+  return FAMILY_KEYS.find((key) => id.includes(key)) ?? null;
+}
+
+type Slot = { role: string; patterns: string[] };
+const ROLE_ORDER: Record<string, number> = { main: 0, secondary: 1, accessory: 2, core: 3 };
+
+function sessionSlots(focus: string): Slot[] {
+  const templates: Record<string, Slot[]> = {
+    full_body: [
+      { role: 'main', patterns: ['squat', 'hinge'] },
+      { role: 'secondary', patterns: ['push'] },
+      { role: 'secondary', patterns: ['pull'] },
+      { role: 'secondary', patterns: ['single_leg', 'hinge'] },
+      { role: 'accessory', patterns: ['glutes', 'shoulders', 'arms'] },
+      { role: 'core', patterns: ['core', 'carry'] },
+    ],
+    upper: [
+      { role: 'main', patterns: ['push'] },
+      { role: 'main', patterns: ['pull'] },
+      { role: 'secondary', patterns: ['push'] },
+      { role: 'secondary', patterns: ['pull'] },
+      { role: 'accessory', patterns: ['shoulders'] },
+      { role: 'accessory', patterns: ['arms'] },
+      { role: 'core', patterns: ['core'] },
+    ],
+    lower: [
+      { role: 'main', patterns: ['squat'] },
+      { role: 'secondary', patterns: ['hinge'] },
+      { role: 'secondary', patterns: ['single_leg'] },
+      { role: 'accessory', patterns: ['glutes'] },
+      { role: 'accessory', patterns: ['calves', 'hinge'] },
+      { role: 'core', patterns: ['core'] },
+    ],
+    glutes_and_legs: [
+      { role: 'main', patterns: ['hinge'] },
+      { role: 'secondary', patterns: ['squat'] },
+      { role: 'secondary', patterns: ['single_leg'] },
+      { role: 'accessory', patterns: ['glutes'] },
+      { role: 'accessory', patterns: ['glutes', 'hinge'] },
+      { role: 'core', patterns: ['core'] },
+    ],
+  };
+  const slots = templates[focus] ?? templates.full_body;
+  // Priority when time is short: main and secondary lifts, then core, then accessories.
+  // The time budget in buildSessionTool decides how many fit.
+  return [...slots].sort((a, b) => {
+    const rank = (slot: Slot) => (slot.role === 'core' ? 1.5 : (ROLE_ORDER[slot.role] ?? 2));
+    return rank(a) - rank(b);
+  });
+}
+
+function pickExercise(
+  pool: ExerciseIndex[],
+  slot: Slot,
+  already: ExerciseIndex[],
+  kit: string
+): ExerciseIndex | null {
+  const { patterns, role } = slot;
+  const used = new Set(already.map((item) => item.id));
+  const kitUsed = already.map((item) => item.equipment);
+  const inPattern = pool.filter((item) => patterns.includes(item.pattern) && !used.has(item.id));
+  const compound = role === 'main' || role === 'secondary';
+  const strong = compound
+    ? inPattern.filter(
+        (item) =>
+          !ISOLATION.has(item.id) &&
+          !(role === 'main' && (BASIC.has(item.id) || item.id.startsWith('single-leg-')))
+      )
+    : inPattern;
+  const candidates = strong.length > 0 ? strong : compound ? inPattern.filter((item) => !ISOLATION.has(item.id)) : [];
+  if (candidates.length === 0) return null;
+  const weight = (item: ExerciseIndex) => {
+    let value = 1;
+    if (POPULAR.has(item.id)) value += 3;
+    if (BASIC.has(item.id) && kit === 'full_gym') value *= 0.2;
+    if (kitUsed.includes(item.equipment)) value *= 0.5;
+    const family = familyKey(item.id);
+    if (family && already.some((row) => familyKey(row.id) === family)) value *= 0.1;
+    // One squat and one hinge is a better session than two hinges.
+    if (already.some((row) => row.pattern === item.pattern)) value *= 0.3;
+    // With a gym to hand, a loaded lift beats a bodyweight one for the main lift.
+    if (role === 'main' && item.equipment.toLowerCase() === 'bodyweight' && kit !== 'no_equipment') value *= 0.2;
+    // An earlier pattern in the list is the slot's first choice.
+    if (item.pattern === patterns[0]) value *= 1.5;
+    return value;
+  };
+  const total = candidates.reduce((sum, item) => sum + weight(item), 0);
+  let roll = Math.random() * total;
+  for (const item of candidates) {
+    roll -= weight(item);
+    if (roll <= 0) return item;
+  }
+  return candidates[candidates.length - 1];
+}
+
+function prescriptionFor(
+  role: string,
+  energy: string,
+  short = false
+): { sets: number; rep_min: number; rep_max: number } {
+  // Short sessions (25 minutes of lifting or less) and low energy do one set fewer.
+  const lighter = energy === 'low' || short ? 1 : 0;
+  if (role === 'main') return { sets: 3 - lighter, rep_min: 6, rep_max: 10 };
+  if (role === 'secondary') return { sets: 3 - lighter, rep_min: 8, rep_max: 12 };
+  if (role === 'accessory') return { sets: Math.max(2, 3 - lighter), rep_min: 10, rep_max: 15 };
+  return { sets: 2, rep_min: 10, rep_max: 15 };
+}
+
+function pickFinisher(indexes: Indexes, energy: string): Indexes['cardio'][number] | null {
+  const finishers = indexes.cardio.filter((item) => item.style === 'finisher');
+  const short = finishers.length > 0 ? finishers : indexes.cardio.filter((item) => item.duration_minutes <= 12);
+  if (short.length === 0) return null;
+  const options = energy === 'low' ? short.filter((item) => !/sprint|interval/i.test(item.id)) : short;
+  const list = options.length > 0 ? options : short;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
 export function buildSessionTool(
   indexes: Indexes,
   input: Json,
@@ -441,7 +595,9 @@ export function buildSessionTool(
   const blockedEq = new Set(
     prefs.filter((item) => item.kind === 'no_equipment_at_my_gym' && item.equipment).map((item) => mapEquipmentToken(item.equipment as string))
   );
-  const includeFinisher = input.include_finisher === true && minutes >= 45;
+  // Any length: the strength part shrinks to make room (it used to need 45+ minutes, so "a
+  // quick workout with cardio at the end" got no cardio at all).
+  const includeFinisher = input.include_finisher === true;
 
   if (focus === 'cardio') {
     const session = [...indexes.cardio]
@@ -494,56 +650,35 @@ export function buildSessionTool(
     };
   }
 
-  const patterns =
-    focus === 'upper'
-      ? ['push', 'pull', 'core']
-      : focus === 'lower'
-        ? ['squat', 'hinge', 'single_leg', 'glutes']
-        : focus === 'glutes_and_legs'
-          ? ['squat', 'hinge', 'glutes', 'single_leg']
-          : ['squat', 'hinge', 'push', 'pull', 'core'];
+  const finisher = includeFinisher ? pickFinisher(indexes, energy) : null;
+  const strengthMinutes = Math.max(15, minutes - (finisher ? finisher.duration_minutes : 0));
   const pool = indexes.exercises.filter((item) => {
     if (avoid.has(item.id)) return false;
     if (blockedEq.has(mapEquipmentToken(item.equipment))) return false;
     if (!kitFilter(item.equipment, kit)) return false;
     return true;
   });
-  const picked: ExerciseIndex[] = [];
-  for (const pattern of patterns) {
-    const hit = pool.find((item) => item.pattern === pattern && !picked.some((row) => row.id === item.id));
-    if (hit) picked.push(hit);
+  const slots = sessionSlots(focus);
+  const short = strengthMinutes <= 25;
+  const picked: { item: ExerciseIndex; role: string; sets: number; rep_min: number; rep_max: number }[] = [];
+  for (const slot of slots) {
+    const hit = pickExercise(pool, slot, picked.map((row) => row.item), kit);
+    if (!hit) continue;
+    const row = { item: hit, role: slot.role, ...prescriptionFor(slot.role, energy, short) };
+    // Fit the time she asked for (2 minutes' leeway); always keep at least two exercises.
+    if (picked.length >= 2 && estimateMinutes([...picked, row]) > strengthMinutes + 2) continue;
+    picked.push(row);
   }
-  if (picked.length < 3) {
-    for (const item of pool) {
-      if (picked.some((row) => row.id === item.id)) continue;
-      picked.push(item);
-      if (picked.length >= 5) break;
-    }
-  }
-  const single = indexes.singles
-    .filter((item) => !item.home)
-    .sort((a, b) => {
-      const focusScore = (row: typeof a) => (row.focus.includes(focus.replace('_', ' ')) || row.focus.includes(focus) ? 0 : 1);
-      return focusScore(a) - focusScore(b) || Math.abs(a.estimated_minutes - minutes) - Math.abs(b.estimated_minutes - minutes);
-    })[0];
-  const exercises =
-    picked.length >= 3
-      ? picked.slice(0, 6).map((item, index) => ({
-          exercise_id: item.id,
-          name: item.name,
-          role: index === 0 ? 'main' : index < 3 ? 'secondary' : 'accessory',
-          sets: energy === 'low' ? 2 : 3,
-          rep_min: 8,
-          rep_max: 12,
-        }))
-      : (single?.exercises ?? []).filter((item) => !avoid.has(item.slug)).map((item) => ({
-          exercise_id: item.slug,
-          name: exerciseById(indexes, item.slug)?.name ?? item.slug,
-          role: item.role,
-          sets: energy === 'low' ? Math.max(2, item.sets - 1) : item.sets,
-          rep_min: item.rep_min,
-          rep_max: item.rep_max,
-        }));
+  const exercises = picked
+    .sort((a, b) => (ROLE_ORDER[a.role] ?? 2) - (ROLE_ORDER[b.role] ?? 2))
+    .map(({ item, role, sets, rep_min, rep_max }) => ({
+      exercise_id: item.id,
+      name: item.name,
+      role,
+      sets,
+      rep_min,
+      rep_max,
+    }));
   if (exercises.length === 0) return { ok: false, error: 'Could not build a session from the library' };
   const warmup = indexes.warmups.find((item) => item.kind === 'warmup' && (item.focus === focus || item.focus === 'full_body'));
   const cooldown = indexes.warmups.find((item) => item.kind === 'cooldown');
@@ -551,10 +686,7 @@ export function buildSessionTool(
     { block_type: 'warmup', template_id: warmup?.id ?? null, exercises: [] },
     { block_type: 'strength', template_id: null, exercises },
   ];
-  if (includeFinisher) {
-    const finisher = indexes.cardio.find((item) => item.style === 'finisher' || item.duration_minutes <= 12);
-    if (finisher) blocks.push({ block_type: 'cardio', cardio_session_id: finisher.id, exercises: [] });
-  }
+  if (finisher) blocks.push({ block_type: 'cardio', cardio_session_id: finisher.id, exercises: [] });
   blocks.push({ block_type: 'cooldown', template_id: cooldown?.id ?? null, exercises: [] });
   const FOCUS_LABELS: Record<string, string> = {
     upper: 'Upper body',
@@ -570,7 +702,7 @@ export function buildSessionTool(
       type: 'session',
       buttons: ['Start', 'Save to My workouts'],
       name: name.slice(0, 30),
-      estimated_minutes: estimateMinutes(exercises),
+      estimated_minutes: estimateMinutes(exercises) + (finisher ? finisher.duration_minutes : 0),
       blocks,
     },
   };
