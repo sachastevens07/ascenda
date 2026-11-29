@@ -42,7 +42,7 @@
     },
     {
       "heading": "Analytics",
-      "body": "To see which parts of Evoluma help people and which don't, the app sends named events, such as finishing onboarding, opening the paywall or completing a session, to PostHog in the EU. Each event is linked to a random account ID and includes your device type, app version and a rough location (country and city) worked out from your connection. We don't send health information, photos, Coach messages, notes, your name or your email. You can switch analytics off at any time in Profile, Privacy, Usage analytics. If you're 16 or 17, we don't send any analytics."
+      "body": "To see which parts of Evoluma help people and which don't, the app sends named events, such as finishing onboarding, opening the paywall or completing a session, to PostHog in the EU. Each event is linked to a random account ID and includes your device type and app version. We've set analytics not to work out your location. We don't send health information, photos, Coach messages, notes, your name or your email. You can switch analytics off at any time in Profile, Privacy, Usage analytics. If you're 16 or 17, we don't send any analytics."
     },
     {
       "heading": "Who helps us run Evoluma",
@@ -70,7 +70,7 @@
     },
     {
       "heading": "What we don't collect",
-      "body": "We don't collect fertility or ovulation data, symptom or mood diaries, calorie or macro targets, BMI or body-fat estimates, your contacts, your precise location or data from Apple Health. We don't store which daily check-in option you pick, only whether today's session was a lighter day."
+      "body": "We don't collect fertility or ovulation data, symptom or mood diaries, calorie or macro targets, BMI or body-fat estimates, your contacts, your location or data from Apple Health. We don't store which daily check-in option you pick, only whether today's session was a lighter day."
     },
     {
       "heading": "Keeping it safe",

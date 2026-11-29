@@ -169,6 +169,8 @@ function getClient(): PostHog | null {
       host: host(),
       // Nothing is sent until her analytics choice has loaded (applyOptState).
       defaultOptIn: false,
+      // No location: PostHog won't work out a city or country from the connection (decided 29 November 2026).
+      disableGeoip: true,
       captureAppLifecycleEvents: true,
       enableSessionReplay: false,
       disableSurveys: true,

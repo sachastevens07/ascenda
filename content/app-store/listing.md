@@ -138,10 +138,11 @@ The app gives general fitness guidance only and shows a safety disclaimer that u
 | Other user content (Coach messages, exercise notes) | Yes | Yes | No | App functionality |
 | Purchases | Yes | Yes | No | App functionality |
 | Product interaction (PostHog events; she can switch it off) | Yes | Yes | No | Analytics |
-| Coarse location (PostHog works out a rough city from the connection) | Yes, unless you turn off GeoIP in PostHog | Yes | No | Analytics |
 | Crash data | If you add crash reporting | | No | App functionality |
 
-Bodyweight is optional and stored as Fitness data if she adds it. No data is used for tracking or sold, so no App Tracking Transparency prompt is needed, as long as you don't add advertising SDKs. If you turn off GeoIP in PostHog, drop the coarse location row and the "rough location" line in the privacy policy.
+Bodyweight is optional and stored as Fitness data if she adds it. No data is used for tracking or sold, so no App Tracking Transparency prompt is needed, as long as you don't add advertising SDKs.
+
+Location: not collected. The app sends every PostHog event with GeoIP turned off (`disableGeoip: true` in src/lib/analytics.ts), so PostHog never works out a city or country. Answer "No" for both location types.
 
 ## Promotional text ideas for later updates
 - `New: build your own cardio intervals, or log cardio you did without the app.` (76/170)
