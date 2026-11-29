@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { menuShown } from '@/lib/menuQueue';
 import { useTheme } from '@/constants/theme';
 
 export type AnchorRect = {
@@ -51,6 +52,13 @@ export function AnchoredMenu({
 }) {
   const [shown, setShown] = useState(visible);
   const progress = useRef(new Animated.Value(0)).current;
+
+  // While this menu's modal is on screen (including its closing animation), pop-ups and sheets
+  // wait (menuQueue.ts), so two modals never overlap on iOS.
+  useEffect(() => {
+    if (!shown) return;
+    return menuShown();
+  }, [shown]);
 
   useEffect(() => {
     if (visible) setShown(true);

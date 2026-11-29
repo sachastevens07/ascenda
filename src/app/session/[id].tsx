@@ -14,6 +14,7 @@ import {
   Vibration,
   View,
 } from 'react-native';
+import { afterMenusClosed } from '@/lib/menuQueue';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CheckinCard } from '@/components/CheckinCard';
@@ -2201,7 +2202,7 @@ export default function SessionScreen() {
               label={loggerCopy.header_menu.taken}
               onPress={() => {
                 closeMenu();
-                openBusyGym(null);
+                afterMenusClosed(() => openBusyGym(null));
               }}
             />
             {weekDays.length > 1 ? (
@@ -2215,7 +2216,7 @@ export default function SessionScreen() {
                 label={saveLabel}
                 onPress={() => {
                   closeMenu();
-                  void handleSaveWorkout();
+                  afterMenusClosed(() => void handleSaveWorkout());
                 }}
               />
             ) : null}
@@ -2224,7 +2225,9 @@ export default function SessionScreen() {
               danger
               onPress={() => {
                 closeMenu();
-                confirmEndSession();
+                // Wait for the menu to finish closing: opening the confirm (or leaving the
+                // screen) while it was still on screen froze the app on iOS.
+                afterMenusClosed(confirmEndSession);
               }}
             />
           </>
@@ -2243,14 +2246,15 @@ export default function SessionScreen() {
               onPress={() => {
                 const item = slotMenuItem;
                 setSlotMenuItem(null);
-                openSwap(item);
+                afterMenusClosed(() => openSwap(item));
               }}
             />
             <MenuRow
               label={loggerCopy.header_menu.taken}
               onPress={() => {
+                const equipment = slotMenuItem?.exercise.equipment ?? null;
                 setSlotMenuItem(null);
-                openBusyGym(slotMenuItem?.exercise.equipment ?? null);
+                afterMenusClosed(() => openBusyGym(equipment));
               }}
             />
             <MenuRow
@@ -2259,7 +2263,7 @@ export default function SessionScreen() {
               onPress={() => {
                 const item = slotMenuItem;
                 setSlotMenuItem(null);
-                handleRemove(item);
+                afterMenusClosed(() => handleRemove(item));
               }}
             />
           </>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { afterMenusClosed } from '@/lib/menuQueue';
 import { AppText } from '@/components/ui/AppText';
 import { useTheme } from '@/constants/theme';
 
@@ -29,6 +30,11 @@ const hosts: ((dialog: DialogOptions) => void)[] = [];
 
 /** The app's themed version of `Alert.alert`. Needs `DialogProvider` near the root. */
 export function showDialog(title: string, message?: string, buttons?: DialogButton[]) {
+  // Never open while a dropdown menu is still closing (iOS can't show two modals at once).
+  afterMenusClosed(() => presentDialog(title, message, buttons));
+}
+
+function presentDialog(title: string, message?: string, buttons?: DialogButton[]) {
   const host = hosts[hosts.length - 1];
   if (host) {
     host({ title, message, buttons });

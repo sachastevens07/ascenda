@@ -14,6 +14,7 @@ import {
   Vibration,
   View,
 } from 'react-native';
+import { afterMenusClosed } from '@/lib/menuQueue';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { showDialog } from '@/components/Dialog';
@@ -419,7 +420,7 @@ export default function CardioPlayScreen() {
           onPress={() => {
             setMenuOpen(false);
             setRunning(false);
-            setLogOpen(true);
+            afterMenusClosed(() => setLogOpen(true));
           }}
         />
         <MenuRow
