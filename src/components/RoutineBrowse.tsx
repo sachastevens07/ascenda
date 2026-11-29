@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -129,6 +129,12 @@ export function RoutineBrowse({
   const [isLeaving, setIsLeaving] = useState(false);
   const [startingSlug, setStartingSlug] = useState<string | null>(null);
   const [view, setView] = useState<BrowseView>({ kind: 'home' });
+  // One scroll view serves every sub-page, so it kept the old offset: All routines opened
+  // part-way down, past its filters. Each sub-page now starts at the top.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [view]);
   const [findDays, setFindDays] = useState<number | null>(null);
   const [findLevel, setFindLevel] = useState<string | null>(null);
   const [findMenu, setFindMenu] = useState<FindKey | null>(null);
@@ -255,7 +261,7 @@ export function RoutineBrowse({
       return { title: programmesCopy.section_start_here, onBack: () => setView({ kind: 'home' }) };
     }
     if (view.kind === 'find') {
-      return { title: programmesCopy.build_plan, onBack: () => setView({ kind: 'home' }) };
+      return { title: programmesCopy.all_routines_title, onBack: () => setView({ kind: 'home' }) };
     }
     return { title: programmesCopy.section_single_sessions, onBack: () => setView({ kind: 'home' }) };
   }
@@ -303,6 +309,7 @@ export function RoutineBrowse({
   return (
     <>
       <ScrollView
+        ref={scrollRef}
         style={[styles.scroll, { backgroundColor: colours.bg }]}
         contentContainerStyle={[styles.container, { paddingBottom }]}>
         {nested ? (

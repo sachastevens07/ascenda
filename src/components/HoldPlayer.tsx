@@ -8,7 +8,7 @@ import { AppText, IconButton, PrimaryButton, ProgressRing, TextButton } from '@/
 import { ExerciseThumb } from '@/components/ui/ExerciseThumb';
 import { useTheme } from '@/constants/theme';
 import { lightTap } from '@/lib/haptics';
-import { hasExerciseMediaMatch } from '@/lib/getExerciseMedia';
+import { EXERCISE_DEMO_ASPECT, hasExerciseMediaMatch } from '@/lib/getExerciseMedia';
 import { formatHoldShort } from '@/lib/stretches';
 import type { HoldPlayStep } from '@/lib/warmupBlocks';
 import { formatClock } from '@/lib/workoutLog';
@@ -49,8 +49,10 @@ export function HoldPlayer({
   const nextStep = steps[index + 1] ?? null;
   const ringProgress = !timed || !step?.durationSeconds ? 1 : Math.min(1, 1 - remaining / step.durationSeconds);
 
-  const mediaWidth = windowWidth - 48;
-  const mediaHeight = Math.round(Math.min(windowHeight * 0.3, mediaWidth * 0.72));
+  // Demo clips are portrait (600 × 720). Size the box to the clip so nothing is cropped, and
+  // centre it, rather than a wide box that cut off heads and feet.
+  const mediaHeight = Math.round(Math.min(windowHeight * 0.32, (windowWidth - 48) / EXERCISE_DEMO_ASPECT));
+  const mediaWidth = Math.round(mediaHeight * EXERCISE_DEMO_ASPECT);
 
   const startHold = useCallback((next: HoldPlayStep) => {
     if (next.durationSeconds) {
@@ -141,7 +143,7 @@ export function HoldPlayer({
           entering={FadeIn.duration(250)}
           style={[
             styles.media,
-            { width: mediaWidth, height: mediaHeight, borderRadius: radius.xl, backgroundColor: colours.surfaceMuted },
+            { width: mediaWidth, height: mediaHeight, borderRadius: radius.xl, backgroundColor: '#FFFFFF' },
           ]}>
           <ExerciseMediaPlayer
             exerciseId={step.exerciseId}
@@ -253,6 +255,7 @@ const styles = StyleSheet.create({
   },
   media: {
     marginTop: 16,
+    alignSelf: 'center',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

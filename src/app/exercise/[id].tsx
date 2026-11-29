@@ -268,6 +268,20 @@ export default function ExerciseScreen() {
         ))}
       </View>
 
+      {exercise.equipment !== 'bodyweight' && exercise.equipment !== 'band' ? (
+        <View style={styles.card}>
+          <View style={styles.cardHeading}>
+            <Ionicons name="barbell-outline" size={20} color={colours.accent} />
+            <AppText variant="title3" style={styles.cardTitle}>
+              {loggerCopy.starting_weight_title}
+            </AppText>
+          </View>
+          <AppText variant="body" style={styles.body}>
+            {loggerCopy.starting_weight_body}
+          </AppText>
+        </View>
+      ) : null}
+
       <View style={styles.card}>
         <View style={styles.cardHeading}>
           <Ionicons name="checkmark-circle-outline" size={20} color={colours.accent} />

@@ -736,3 +736,9 @@ Developer also has **Send a test trial-ending reminder** and **Send a test renew
   - Warm-up player shows no media box for moves without a demo (the cardio pulse-raiser).
   - Core moves rotate: in even weeks each core exercise swaps to a partner with the same kind of kit (`CORE_PARTNER` in routines.ts), so a phase no longer repeats the same core move every week. Main lifts stay for progression.
   - Coach still showing goblet squat and dead bug was the old function: my instructions said deploy before `git pull`. With the new builder, over 400 simulated full-gym full-body sessions, goblet squat appears in 4% and dead bug in 6%.
+- 29 Nov polish:
+  - Logger no longer shows "New to this one? Start light…" under an exercise; the exercise screen has a "New to this one?" card with the starting-weight advice for every weighted exercise (microcopy `logger.starting_weight_title` / `_body`).
+  - Warm-up player: the demo box is sized to the clip's portrait shape (600 × 720, `EXERCISE_DEMO_ASPECT`) and centred on white, so animations are no longer cropped.
+  - Train: "Find a routine" is now "See all routines" with a list icon (it looked like an AI feature); the page is titled "All routines" and every Train sub-page now opens scrolled to the top (one shared scroll view kept the old offset).
+  - Training style tiles are all the same size: Gym confidence is no longer full width, and a lone last tile no longer stretches across the row.
+  - Routine Coach question "Why does this routine suit me?" is now "Does this routine suit me?" (content/ai/ai-config.json).

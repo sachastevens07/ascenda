@@ -183,7 +183,7 @@ export function BuildPlanButton({
         pressed && styles.pressed,
         style,
       ]}>
-      <Ionicons name="sparkles-outline" size={18} color={colours.brand} />
+      <Ionicons name="list-outline" size={18} color={colours.brand} />
       <AppText variant="bodyStrong" style={{ color: colours.brand }}>
         {title}
       </AppText>
@@ -224,14 +224,16 @@ const styles = StyleSheet.create({
   styleGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    justifyContent: 'space-between',
+    rowGap: 10,
   },
   styleWide: {
     width: '100%',
   },
+  // Every tile the same size (29 November 2026): no full-width first tile, and no stretching
+  // a lone last tile across the row. 10 pt gap between two columns.
   styleHalf: {
-    width: '48%',
-    flexGrow: 1,
+    width: '48.5%',
   },
   styleTile: {
     height: 92,

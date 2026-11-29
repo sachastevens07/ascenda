@@ -147,7 +147,8 @@
     "programmes": {
       "tab_title": "Train",
       "section_recommended": "Recommended for you",
-      "build_plan": "Find a routine",
+      "build_plan": "See all routines",
+      "all_routines_title": "All routines",
       "section_styles": "Training styles",
       "section_start_here": "Start here",
       "section_single_sessions": "Single sessions",
@@ -165,7 +166,7 @@
       "style_stretch": "Stretch and recovery",
       "style_busy_gym": "Busy gym",
       "style_cant_get_to_gym": "Days you can't get to the gym",
-      "empty_style": "Nothing in this style yet. Try another tile, or Find a routine.",
+      "empty_style": "Nothing in this style yet. Try another tile, or see all routines.",
       "stretch_filter_time": "Time",
       "stretch_filter_under_5": "Under 5",
       "stretch_filter_5_10": "5-10 min",
@@ -572,7 +573,9 @@
       "different_day_body": "Pick another session from this week. Your planner updates to match.",
       "leave_empty_note": "",
       "rest_sheet_hint": "The timer is a guide. Start your next set when your breathing has settled and you're ready to give it a good effort.",
-      "find_starting_weight": "New to this one? Start light. Pick a weight where your last rep still feels like you could do 3 more with good form."
+      "find_starting_weight": "New to this one? Start light. Pick a weight where your last rep still feels like you could do 3 more with good form.",
+      "starting_weight_title": "New to this one?",
+      "starting_weight_body": "Start light. Pick a weight where your last rep still feels like you could do 3 more with good form."
     },
     "session_complete": {
       "_note": "Shown after Finish. Wins are chosen by the app from real data: max 3, most meaningful first.",

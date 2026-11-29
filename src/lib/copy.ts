@@ -185,6 +185,7 @@ export const programmesCopy = {
   tab_title: programmes.tab_title,
   section_recommended: programmes.section_recommended,
   build_plan: programmes.build_plan,
+  all_routines_title: programmes.all_routines_title,
   section_styles: programmes.section_styles,
   section_start_here: programmes.section_start_here,
   section_single_sessions: programmes.section_single_sessions,

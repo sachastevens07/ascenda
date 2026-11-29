@@ -1902,11 +1902,6 @@ export default function SessionScreen() {
                       }}
                     />
                   </View>
-                  {suggestion?.kind === 'find-starting-weight' ? (
-                    <AppText variant="bodySm" style={{ color: colours.inkMuted, marginTop: 4 }}>
-                      {loggerCopy.find_starting_weight}
-                    </AppText>
-                  ) : null}
 
                   {equipment ? (
                     <SwapSheet
