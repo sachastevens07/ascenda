@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTheme } from '@/constants/theme';
@@ -98,12 +99,32 @@ export function StyleTile({
       style={({ pressed }) => [wide ? styles.styleWide : styles.styleHalf, style, pressed && styles.pressed]}>
       <View style={[styles.styleTile, { borderRadius: radius.lg, backgroundColor: colours.surfaceMuted }]}>
         <PhotoFill slug={imageSlug} source={imageSlug ? null : image} kind="people" label={label} />
-        <View style={[styles.styleFade, { backgroundColor: colours.overlay }]} />
-        <AppText variant="title3" style={[styles.styleLabel, { color: colours.onAccent }]} numberOfLines={2}>
+        <BottomScrim />
+        <AppText variant="title3" style={[styles.styleLabel, { color: '#FFFFFF' }]} numberOfLines={2}>
           {label}
         </AppText>
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * Dark fade along the bottom of a photo tile so its white label reads on any photo
+ * (29 November 2026). The old flat tint was effectively only about 16% dark.
+ */
+function BottomScrim() {
+  const id = useId().replace(/:/g, '');
+  return (
+    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1" pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#1A0F0B" stopOpacity="0" />
+          <Stop offset="0.35" stopColor="#1A0F0B" stopOpacity="0.1" />
+          <Stop offset="1" stopColor="#1A0F0B" stopOpacity="0.78" />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="1" height="1" fill={`url(#${id})`} />
+    </Svg>
   );
 }
 
@@ -240,12 +261,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
-  styleFade: {
-    ...StyleSheet.absoluteFill,
-    opacity: 0.4,
-  },
   styleLabel: {
     padding: 12,
+    textShadowColor: 'rgba(0, 0, 0, 0.45)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   single: {
     overflow: 'hidden',
