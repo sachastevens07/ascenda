@@ -402,8 +402,8 @@ export default function SessionScreen() {
   const warmupBlock = useMemo(() => {
     if (!day) return null;
     const base =
-      (warmupTemplateId ? getWarmupTemplate(warmupTemplateId) : null) ??
-      blockForSession('warmup', day, routine?.session_minutes);
+      (warmupTemplateId ? getWarmupTemplate(warmupTemplateId, id) : null) ??
+      blockForSession('warmup', day, routine?.session_minutes, id);
     const withJoints = withExtraWarmup(base, extraWarmup);
     if (
       isLifeStageActive(profile?.life_stage) &&
@@ -412,7 +412,7 @@ export default function SessionScreen() {
       return withBalanceWarmupStep(withJoints, balanceWarmupStep());
     }
     return withJoints;
-  }, [day, routine?.session_minutes, warmupTemplateId, extraWarmup, profile?.life_stage]);
+  }, [day, routine?.session_minutes, warmupTemplateId, extraWarmup, profile?.life_stage, id]);
   const cooldownBlock = useMemo(
     () =>
       day

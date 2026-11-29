@@ -501,6 +501,41 @@ function overlayExercises(
   });
 }
 
+/**
+ * Core rotates week to week (29 November 2026): in even weeks each core move swaps to a
+ * partner that needs the same kind of kit, so the same core move doesn't come round every
+ * session of a phase. Main and accessory lifts stay put so she can progress on them.
+ */
+const CORE_PARTNER: Record<string, string> = {
+  'dead-bug': 'reverse-crunch',
+  'reverse-crunch': 'forearm-plank',
+  'bird-dog': 'side-plank',
+  'forearm-plank': 'side-plank',
+  'side-plank': 'forearm-plank',
+  'pallof-press': 'cable-crunch',
+  'cable-crunch': 'pallof-press',
+  'hanging-knee-raise': 'reverse-crunch',
+  'farmer-carry': 'suitcase-carry',
+  'suitcase-carry': 'farmer-carry',
+};
+
+function rotateCoreForWeek(exercises: RoutineDayExercise[], weekNumber: number): RoutineDayExercise[] {
+  if (weekNumber % 2 !== 0) return exercises;
+  const slugs = new Set(exercises.map((item) => resolveExerciseSlug(item.exercise.id)));
+  return exercises.map((item) => {
+    if (item.role !== 'core') return item;
+    const partner = CORE_PARTNER[resolveExerciseSlug(item.exercise.id)];
+    if (!partner || slugs.has(partner) || !catalogueExercise(partner)) return item;
+    slugs.add(partner);
+    return {
+      ...item,
+      exercise: slotExerciseFromContent(partner),
+      alternative_exercise_ids: preferredSwapIds(partner),
+      notes: null,
+    };
+  });
+}
+
 function toDay(
   row: DayRow,
   routine?: Pick<RoutineSummary, 'id' | 'slug' | 'difficulty' | 'equipment' | 'type'>,
@@ -529,7 +564,7 @@ function toDay(
           lighterWeek: Boolean(overlay?.lighter_weeks.includes(weekNumber)),
         })
       : null;
-  const coached = fitted ? fitted.exercises : coachedRaw;
+  const coached = rotateCoreForWeek(fitted ? fitted.exercises : coachedRaw, strength ? weekNumber : 1);
   return {
     id: row.id,
     day_number: row.day_number,

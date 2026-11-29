@@ -8,6 +8,7 @@ import { AppText, IconButton, PrimaryButton, ProgressRing, TextButton } from '@/
 import { ExerciseThumb } from '@/components/ui/ExerciseThumb';
 import { useTheme } from '@/constants/theme';
 import { lightTap } from '@/lib/haptics';
+import { hasExerciseMediaMatch } from '@/lib/getExerciseMedia';
 import { formatHoldShort } from '@/lib/stretches';
 import type { HoldPlayStep } from '@/lib/warmupBlocks';
 import { formatClock } from '@/lib/workoutLog';
@@ -133,6 +134,8 @@ export function HoldPlayer({
           ))}
         </View>
 
+        {/* Moves without a demo (the cardio pulse-raiser) show no media box at all. */}
+        {hasExerciseMediaMatch(step.exerciseId) ? (
         <Animated.View
           key={`media-${step.key}`}
           entering={FadeIn.duration(250)}
@@ -147,6 +150,7 @@ export function HoldPlayer({
             fallback={<ExerciseThumb exercise={{ id: step.exerciseId, equipment: step.equipment }} size={112} />}
           />
         </Animated.View>
+        ) : null}
 
         <Animated.View key={`text-${step.key}`} entering={FadeInDown.duration(300)} style={{ marginTop: spacing.md }}>
           <AppText variant="title1" style={{ color: colours.ink }}>
@@ -180,7 +184,9 @@ export function HoldPlayer({
 
         {nextStep ? (
           <View style={[styles.next, { backgroundColor: colours.surface, borderRadius: radius.lg }]}>
-            <ExerciseThumb exercise={{ id: nextStep.exerciseId, equipment: nextStep.equipment }} size={40} />
+            {hasExerciseMediaMatch(nextStep.exerciseId) ? (
+              <ExerciseThumb exercise={{ id: nextStep.exerciseId, equipment: nextStep.equipment }} size={40} />
+            ) : null}
             <View style={{ flex: 1 }}>
               <AppText variant="caption" style={{ color: colours.inkMuted }}>
                 Up next

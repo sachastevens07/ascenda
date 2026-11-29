@@ -80,7 +80,10 @@ type CatalogueTemplate = {
   steps: CatalogueStep[];
 };
 
+type LaunchPools = Partial<Record<'pulse' | 'lower' | 'upper' | 'core', CatalogueStep[]>>;
+
 const MOVES: CatalogueMove[] = catalogue.moves as CatalogueMove[];
+const LAUNCH_POOLS: LaunchPools = ((catalogue as { launch_pools?: LaunchPools }).launch_pools ?? {}) as LaunchPools;
 const TEMPLATES: CatalogueTemplate[] = catalogue.templates as CatalogueTemplate[];
 
 const MOVE_BY_SLUG = new Map(MOVES.map((move) => [move.slug, move]));
@@ -112,10 +115,87 @@ function resolveStep(step: CatalogueStep): ResolvedBlockStep | null {
   };
 }
 
-const WARMUP_KEEP_WITHOUT_MEDIA = new Set(['easy-bike', 'easy-cross-trainer', 'single-leg-stand']);
+const WARMUP_KEEP_WITHOUT_MEDIA = new Set([
+  'easy-bike',
+  'easy-cross-trainer',
+  'easy-rower',
+  'easy-incline-walk',
+  'single-leg-stand',
+]);
 
 function keepWarmupStepWhenStretchesHidden(step: ResolvedBlockStep): boolean {
   return WARMUP_KEEP_WITHOUT_MEDIA.has(step.slug) || hasExerciseMediaMatch(step.slug);
+}
+
+/** Small deterministic random generator, so one session's warm-up stays the same all day. */
+function seededRandom(seed: string): () => number {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i += 1) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+
+function pickFrom(pool: CatalogueStep[] | undefined, count: number, random: () => number, taken: Set<string>): CatalogueStep[] {
+  const options = (pool ?? []).filter((step) => !taken.has(step.slug));
+  const picked: CatalogueStep[] = [];
+  while (picked.length < count && options.length > 0) {
+    const [step] = options.splice(Math.floor(random() * options.length), 1);
+    picked.push(step);
+    taken.add(step.slug);
+  }
+  return picked;
+}
+
+/**
+ * Launch warm-up (stretches hidden, 29 November 2026): built fresh from `launch_pools` each
+ * session so it changes from day to day. It used to be the same template with every move
+ * that had no demo removed, which left almost every warm-up as bike, squat and glute bridge.
+ */
+function launchWarmup(template: CatalogueTemplate, seed: string): ResolvedBlock | null {
+  const random = seededRandom(`${template.id}:${seed}`);
+  const taken = new Set<string>();
+  const quick = template.id.endsWith('-quick');
+  const focus = template.id.includes('lower') ? 'lower' : template.id.includes('upper') ? 'upper' : 'full';
+  const pulse = pickFrom(LAUNCH_POOLS.pulse, 1, random, taken).map((step) =>
+    quick && step.duration_seconds ? { ...step, duration_seconds: 90 } : step
+  );
+  const moves = quick
+    ? [...pickFrom(LAUNCH_POOLS.lower, 1, random, taken), ...pickFrom(LAUNCH_POOLS.upper, 1, random, taken)]
+    : focus === 'lower'
+      ? [...pickFrom(LAUNCH_POOLS.lower, 3, random, taken), ...pickFrom(LAUNCH_POOLS.core, 1, random, taken)]
+      : focus === 'upper'
+        ? [...pickFrom(LAUNCH_POOLS.upper, 3, random, taken), ...pickFrom(LAUNCH_POOLS.core, 1, random, taken)]
+        : [
+            ...pickFrom(LAUNCH_POOLS.lower, 2, random, taken),
+            ...pickFrom(LAUNCH_POOLS.upper, 1, random, taken),
+            ...pickFrom(LAUNCH_POOLS.core, 1, random, taken),
+          ];
+  const steps = [...pulse, ...moves]
+    .flatMap((step) => {
+      const resolved = resolveStep(step);
+      return resolved ? [resolved] : [];
+    })
+    .filter(keepWarmupStepWhenStretchesHidden);
+  if (steps.length === 0) return null;
+  const seconds = steps.reduce((sum, step) => {
+    const sides = step.perSide ? 2 : 1;
+    return sum + (step.durationSeconds ?? (step.reps ?? 10) * 3) * sides + 10;
+  }, 0);
+  return {
+    id: template.id,
+    name: template.name,
+    kind: 'warmup',
+    estimatedMinutes: Math.max(3, Math.round(seconds / 60)),
+    intro: template.intro,
+    steps,
+  };
 }
 
 function applyLaunchWarmupFilter(block: ResolvedBlock): ResolvedBlock | null {
@@ -138,9 +218,14 @@ function applyLaunchWarmupFilter(block: ResolvedBlock): ResolvedBlock | null {
   };
 }
 
-export function getWarmupTemplate(id: string): ResolvedBlock | null {
+/** `seed` varies the launch warm-up per session (the session id); defaults to today. */
+export function getWarmupTemplate(id: string, seed?: string): ResolvedBlock | null {
   const template = TEMPLATE_BY_ID.get(id);
   if (!template) return null;
+  if (!isFeatureEnabled('stretches') && template.kind === 'warmup' && Object.keys(LAUNCH_POOLS).length > 0) {
+    const built = launchWarmup(template, seed ?? new Date().toISOString().slice(0, 10));
+    if (built) return built;
+  }
   const steps = template.steps.flatMap((step) => {
     const resolved = resolveStep(step);
     return resolved ? [resolved] : [];
@@ -178,9 +263,10 @@ function pickTemplateId(
 export function blockForSession(
   kind: 'warmup' | 'cooldown',
   day: Pick<ProgrammeDay, 'name' | 'focus'>,
-  sessionMinutes?: number | null
+  sessionMinutes?: number | null,
+  seed?: string
 ): ResolvedBlock | null {
-  return getWarmupTemplate(pickTemplateId(kind, day.focus, day.name, sessionMinutes));
+  return getWarmupTemplate(pickTemplateId(kind, day.focus, day.name, sessionMinutes), seed);
 }
 
 export function withExtraWarmup(block: ResolvedBlock | null, extra: boolean): ResolvedBlock | null {

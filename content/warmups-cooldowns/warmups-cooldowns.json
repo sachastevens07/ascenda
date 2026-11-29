@@ -218,6 +218,83 @@
       "equipment": "bodyweight",
       "cue": "Lie or sit comfortably. Breathe in for 4, out for 6.",
       "one_spot_alternative": null
+    },
+    {
+      "slug": "easy-rower",
+      "name": "Easy row",
+      "equipment": "cardio_machine",
+      "cue": "Long, easy strokes: legs, then lean back, then arms.",
+      "one_spot_alternative": "march-on-the-spot"
+    },
+    {
+      "slug": "easy-incline-walk",
+      "name": "Easy incline walk",
+      "equipment": "cardio_machine",
+      "cue": "Brisk but comfortable, with a slight incline.",
+      "one_spot_alternative": "march-on-the-spot"
+    },
+    {
+      "slug": "bodyweight-box-squat",
+      "name": "Box squat",
+      "equipment": "bodyweight",
+      "cue": "Sit back to a bench, touch it lightly, then stand tall.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "single-leg-glute-bridge",
+      "name": "Single-leg glute bridge",
+      "equipment": "bodyweight",
+      "cue": "One foot planted, push through the heel and lift your hips.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "side-lying-hip-abduction",
+      "name": "Side-lying leg raise",
+      "equipment": "bodyweight",
+      "cue": "Lie on your side and lift the top leg a little behind you. Slow on the way down.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "fire-hydrant",
+      "name": "Fire hydrant",
+      "equipment": "bodyweight",
+      "cue": "On all fours, lift one knee out to the side. Keep your hips level.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "bodyweight-calf-raise",
+      "name": "Calf raise",
+      "equipment": "bodyweight",
+      "cue": "Rise onto your toes, pause, then lower slowly.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "incline-push-up",
+      "name": "Incline push-up",
+      "equipment": "bodyweight",
+      "cue": "Hands on a bench, body in one line, lower your chest towards the edge.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "bird-dog",
+      "name": "Bird dog",
+      "equipment": "bodyweight",
+      "cue": "On all fours, reach the opposite arm and leg long. Keep your back still.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "superman",
+      "name": "Superman",
+      "equipment": "bodyweight",
+      "cue": "Lie face down and lift your arms and legs a little. Squeeze your back and glutes.",
+      "one_spot_alternative": null
+    },
+    {
+      "slug": "mountain-climber",
+      "name": "Mountain climbers",
+      "equipment": "bodyweight",
+      "cue": "Hands under your shoulders, drive your knees in at an easy pace.",
+      "one_spot_alternative": null
     }
   ],
   "templates": [
@@ -495,5 +572,98 @@
         }
       ]
     }
-  ]
+  ],
+  "launch_pools": {
+    "_note": "Used while stretches are hidden (STRETCHES_ENABLED = false, 29 November 2026). Each session builds its warm-up from these pools so it changes from day to day: one easy cardio pulse-raiser, then moves for the day's focus, picked fresh each session (the same all day). Only moves with a working demo are used, plus the cardio machines. When stretches are switched back on, the templates above are used exactly as before.",
+    "pulse": [
+      {
+        "slug": "easy-bike",
+        "duration_seconds": 120
+      },
+      {
+        "slug": "easy-cross-trainer",
+        "duration_seconds": 120
+      },
+      {
+        "slug": "easy-rower",
+        "duration_seconds": 120
+      },
+      {
+        "slug": "easy-incline-walk",
+        "duration_seconds": 120
+      }
+    ],
+    "lower": [
+      {
+        "slug": "bodyweight-squat",
+        "reps": 10
+      },
+      {
+        "slug": "bodyweight-box-squat",
+        "reps": 10
+      },
+      {
+        "slug": "bodyweight-glute-bridge",
+        "reps": 12
+      },
+      {
+        "slug": "single-leg-glute-bridge",
+        "reps": 8,
+        "per_side": true
+      },
+      {
+        "slug": "bodyweight-reverse-lunge",
+        "reps": 6,
+        "per_side": true
+      },
+      {
+        "slug": "side-lying-hip-abduction",
+        "reps": 10,
+        "per_side": true
+      },
+      {
+        "slug": "fire-hydrant",
+        "reps": 8,
+        "per_side": true
+      },
+      {
+        "slug": "bodyweight-calf-raise",
+        "reps": 12
+      }
+    ],
+    "upper": [
+      {
+        "slug": "band-pull-apart",
+        "reps": 12
+      },
+      {
+        "slug": "incline-push-up",
+        "reps": 8
+      },
+      {
+        "slug": "superman",
+        "reps": 8
+      },
+      {
+        "slug": "bird-dog",
+        "reps": 6,
+        "per_side": true
+      }
+    ],
+    "core": [
+      {
+        "slug": "bird-dog",
+        "reps": 6,
+        "per_side": true
+      },
+      {
+        "slug": "mountain-climber",
+        "duration_seconds": 20
+      },
+      {
+        "slug": "superman",
+        "reps": 8
+      }
+    ]
+  }
 }
