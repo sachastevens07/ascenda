@@ -70,8 +70,8 @@ Evoluma is a subscription app. You can download it and get your personalised pla
 
 Evoluma is for people aged 16 and over (Evoluma Coach is for 18 and over). It gives general fitness guidance and is not medical advice. Please check with your GP before starting if you're pregnant, injured or have a health condition.
 
-Terms of Use: [TERMS_URL]
-Privacy Policy: [PRIVACY_URL]
+Terms of Use: https://evoluma.app/terms.html
+Privacy Policy: https://evoluma.app/privacy.html
 ```
 
 ## What's New (214/4000)
