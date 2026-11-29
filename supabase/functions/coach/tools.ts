@@ -651,7 +651,9 @@ export function buildSessionTool(
   }
 
   const finisher = includeFinisher ? pickFinisher(indexes, energy) : null;
-  const strengthMinutes = Math.max(15, minutes - (finisher ? finisher.duration_minutes : 0));
+  // Her minutes include the warm-up (about 5) and any finisher; the lifting fills the rest.
+  const WARMUP_MINUTES = 5;
+  const strengthMinutes = Math.max(12, minutes - WARMUP_MINUTES - (finisher ? finisher.duration_minutes : 0));
   const pool = indexes.exercises.filter((item) => {
     if (avoid.has(item.id)) return false;
     if (blockedEq.has(mapEquipmentToken(item.equipment))) return false;
@@ -668,6 +670,19 @@ export function buildSessionTool(
     // Fit the time she asked for (2 minutes' leeway); always keep at least two exercises.
     if (picked.length >= 2 && estimateMinutes([...picked, row]) > strengthMinutes + 2) continue;
     picked.push(row);
+  }
+  // Still short of her time (the templates ran out of slots): add sets to the main and
+  // secondary lifts, up to 4 each, until it fits. A 45-minute ask used to come back at 34.
+  let grew = true;
+  while (grew && estimateMinutes(picked) < strengthMinutes - 2) {
+    grew = false;
+    for (const row of picked) {
+      if ((row.role === 'main' || row.role === 'secondary') && row.sets < 4) {
+        row.sets += 1;
+        grew = true;
+        if (estimateMinutes(picked) >= strengthMinutes - 2) break;
+      }
+    }
   }
   const exercises = picked
     .sort((a, b) => (ROLE_ORDER[a.role] ?? 2) - (ROLE_ORDER[b.role] ?? 2))
@@ -702,7 +717,7 @@ export function buildSessionTool(
       type: 'session',
       buttons: ['Start', 'Save to My workouts'],
       name: name.slice(0, 30),
-      estimated_minutes: estimateMinutes(exercises) + (finisher ? finisher.duration_minutes : 0),
+      estimated_minutes: WARMUP_MINUTES + estimateMinutes(exercises) + (finisher ? finisher.duration_minutes : 0),
       blocks,
     },
   };

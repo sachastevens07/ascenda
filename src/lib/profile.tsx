@@ -23,6 +23,7 @@ import {
 } from '@/lib/onboardingAnswers';
 import { recordLevelChange } from '@/lib/levelUp';
 import { deleteAllProgressPhotoFiles } from '@/lib/progressPhotos';
+import { setPreferredSessionMinutes } from '@/lib/sessionFit';
 import { supabase } from '@/lib/supabase';
 
 export {
@@ -1053,6 +1054,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const isLoading = loaded === null || loaded.userId !== userId;
+  // Routine days are fitted to her chosen session length (sessionFit.ts).
+  setPreferredSessionMinutes(isLoading ? null : (loaded?.profile?.session_minutes ?? null));
 
   return (
     <ProfileContext.Provider

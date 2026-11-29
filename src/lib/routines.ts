@@ -1,6 +1,7 @@
 import { isFeatureEnabled } from '@/config/features';
 import { track } from '@/lib/analytics';
 import { hydrateImages } from '@/lib/images';
+import { fitDayToMinutes, getPreferredSessionMinutes } from '@/lib/sessionFit';
 import { userGoalsFromAnswers, type Goal, type LifeStage, type QuizAnswers } from '@/lib/profile';
 import {
   SLOT_EXERCISE_COLUMNS,
@@ -516,10 +517,19 @@ function toDay(
     weekNumber,
     row
   );
-  const coached =
+  const coachedRaw =
     strength
       ? exercises.map((item) => withExerciseCoaching(item, exercises.length, difficulty))
       : exercises;
+  // Fit the day to the session length she chose (sessionFit.ts): an extra set or two on a
+  // short day, extras trimmed on a long one. Never longer in a lighter week.
+  const fitted =
+    strength && getPreferredSessionMinutes()
+      ? fitDayToMinutes(coachedRaw, getPreferredSessionMinutes(), {
+          lighterWeek: Boolean(overlay?.lighter_weeks.includes(weekNumber)),
+        })
+      : null;
+  const coached = fitted ? fitted.exercises : coachedRaw;
   return {
     id: row.id,
     day_number: row.day_number,
@@ -533,7 +543,7 @@ function toDay(
     finisher: row.finisher?.trim() || null,
     sessionType: parseSessionType(row.type, strength ? 'strength' : 'recovery'),
     day_key: row.day_key?.trim() || null,
-    estimated_minutes: contentDay?.estimated_minutes ?? null,
+    estimated_minutes: fitted ? fitted.minutes : (contentDay?.estimated_minutes ?? null),
     exercises: coached,
   };
 }
