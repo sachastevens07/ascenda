@@ -91,7 +91,7 @@ Evoluma is a **subscription app**. She can download it and complete onboarding f
 
 ## Tech stack (do not change without asking)
 - Expo (React Native) with TypeScript and Expo Router
-- Supabase: Postgres, auth (email + Sign in with Apple), storage (including a PRIVATE bucket for progress photos), Edge Functions. UK or EU region.
+- Supabase: Postgres, auth (email + Sign in with Apple), storage (including a PRIVATE bucket for progress photos), Edge Functions. Region: Frankfurt (eu-central-1).
 - RevenueCat: subscriptions, free trial, paywall
 - PostHog: analytics (onboarding completion → paywall view → trial start → first session → D1/D7/D30)
 - AI (phase v2.5): Claude API called ONLY from Supabase Edge Functions. Default model Claude Haiku 5.5 (Claude Sonnet 5.5 where quality needs it). API key is an Edge Function secret.

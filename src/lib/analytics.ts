@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PostHog from 'posthog-react-native';
 
-import { isUnder18 } from '@/lib/ageMode';
+import { isUnder18, subscribe as onAgeModeChange } from '@/lib/ageMode';
 
 /**
  * Retention analytics (H5).
@@ -103,8 +103,30 @@ export type AnalyticsProduct = 'annual' | 'monthly';
 
 const DEFAULT_HOST = 'https://eu.i.posthog.com';
 const ONCE_PREFIX = 'analytics_once:';
+/** Profile, Privacy, Usage analytics (PECR statistical-purposes exception: on by default, simple opt-out). */
+const OPT_OUT_KEY = 'analytics_opted_out';
 
 let client: PostHog | null | undefined;
+let optedOut = false;
+let optOutLoaded = false;
+
+/** True when nothing may be sent: she switched analytics off, or she's 16 or 17. */
+function blocked(): boolean {
+  return optedOut || isUnder18();
+}
+
+/** Applies the opt-out to PostHog itself, so its automatic app-open events stop too. */
+function applyOptState(): void {
+  const instance = client;
+  if (!instance || !optOutLoaded) return;
+  try {
+    void (blocked() ? instance.optOut() : instance.optIn());
+  } catch {
+    /* Ignore. */
+  }
+}
+
+onAgeModeChange(applyOptState);
 
 function analyticsEnv(): 'dev' | 'prod' {
   return __DEV__ ? 'dev' : 'prod';
@@ -145,6 +167,8 @@ function getClient(): PostHog | null {
   try {
     const instance = new PostHog(key, {
       host: host(),
+      // Nothing is sent until her analytics choice has loaded (applyOptState).
+      defaultOptIn: false,
       captureAppLifecycleEvents: true,
       enableSessionReplay: false,
       disableSurveys: true,
@@ -167,11 +191,38 @@ export function isAnalyticsEnabled(): boolean {
 /** Creates the client if a key is present. Safe to call more than once. */
 export function startAnalytics(): void {
   getClient();
+  if (optOutLoaded) return;
+  AsyncStorage.getItem(OPT_OUT_KEY)
+    .then((value) => {
+      optedOut = value === '1';
+    })
+    .catch(() => {})
+    .finally(() => {
+      optOutLoaded = true;
+      applyOptState();
+    });
+}
+
+/** Her Usage analytics switch. True means analytics are on. */
+export async function getAnalyticsAllowed(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(OPT_OUT_KEY)) !== '1';
+  } catch {
+    return !optedOut;
+  }
+}
+
+export async function setAnalyticsAllowed(allowed: boolean): Promise<void> {
+  optedOut = !allowed;
+  optOutLoaded = true;
+  if (allowed) await AsyncStorage.removeItem(OPT_OUT_KEY);
+  else await AsyncStorage.setItem(OPT_OUT_KEY, '1');
+  applyOptState();
 }
 
 export function track(event: AnalyticsEvent, properties?: AnalyticsProps): void {
-  // No analytics for 16 and 17-year-olds (Children's Code: high privacy by default).
-  if (isUnder18()) return;
+  // Off when she opted out, and always for 16 and 17-year-olds (Children's Code).
+  if (blocked() || !optOutLoaded) return;
   try {
     const instance = getClient();
     if (!instance) return;
@@ -184,7 +235,7 @@ export function track(event: AnalyticsEvent, properties?: AnalyticsProps): void 
 export function identifyUser(userId: string, plan: AnalyticsPlan): void {
   try {
     const instance = getClient();
-    if (!instance || !userId || isUnder18()) return;
+    if (!instance || !userId || blocked()) return;
     // Never attach life_stage or period dates. Special-category health data.
     instance.identify(userId, { env: analyticsEnv(), plan });
   } catch {

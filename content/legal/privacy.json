@@ -1,17 +1,28 @@
 {
-  "_format_version": 1,
+  "_format_version": 2,
   "_loader_notes": [
-    "In-app Privacy policy (Profile → About → Privacy policy). Bundled, not written to Supabase.",
-    "This file is the source of truth for the website version too. Plain English. No em dashes."
+    "In-app Privacy policy (Profile, About, Privacy policy; paywall footer). Bundled, not written to Supabase. Source of truth for the website version too.",
+    "Placeholders filled by src/lib/legal.ts from content/legal/terms.json: {operator} {address} {email} {updated}.",
+    "Keep this in step with the code: every new table, third party or use of data needs a line here. Plain English, UK spelling, no em dashes.",
+    "Before launch: fill the operator name and address in terms.json, register with the ICO (data protection fee), turn on 'Discard client IP data' in PostHog, and have a solicitor check the text, the legal bases and the international transfer wording."
   ],
+  "updated": "29 November 2026",
   "title": "Privacy policy",
   "sections": [
     {
-      "body": "This describes how Evoluma uses data today. It will be checked legally before the App Store listing goes live."
+      "body": "Last updated {updated}. This explains what Evoluma collects, why, who helps us run it and the choices you have. It will be checked legally before the App Store listing goes live."
     },
     {
-      "heading": "What we store",
-      "body": "Your email, onboarding answers, workout sessions and sets, optional bodyweight, optional life stage (only with explicit consent), optional period start and end dates (only with explicit consent), optional progress photos, subscription status, reminder preferences, and a few display choices such as theme and units. If you use Evoluma Coach, we also keep your chat messages for 30 days."
+      "heading": "Who we are",
+      "body": "Evoluma is run by {operator}, a sole trader based in England, who is the controller of your personal data. Contact: {email}, or write to {address}."
+    },
+    {
+      "heading": "What we collect",
+      "body": "Account: your email address, how you sign in (email, Apple or Google) and an account ID. If you use Sign in with Apple, you can hide your email and we'll get a private relay address instead. Passwords are stored only in a scrambled (hashed) form.\n\nYour answers: what you tell us in onboarding and Profile, such as your first name, goals, gym experience, equipment, training days, session length, focus areas, how you feel in the gym, what's stopped you before, cardio preference, reminder time and your age range (never your date of birth). Bodyweight only if you add it.\n\nYour training: workouts, sets, weights, reps and times, cardio sessions, your Planner, routines you start, workouts you build, exercise notes, rest-timer choices, swaps, checkpoints, awards and streak weeks, whether a session was a lighter day and how it felt, Learn articles you've read, challenges you've joined, favourite recipes and your shopping list.\n\nOptional health information, only if you switch it on: life stage, period start and end dates, and progress photos (see below).\n\nEvoluma Coach: your messages and Coach's answers, chat titles, Coach preferences you save (such as an exercise to skip), and a usage log of how many messages you sent and how much AI processing they used (no message text).\n\nSubscription and referrals: whether you have a trial or subscription, which plan, and its renewal or end dates, from Apple through RevenueCat. We never see your card details. Your invite code, who you invited or who invited you, and whether a reward was given.\n\nSafety and consent records: when you accepted the safety guidance and which version, and when you gave or withdrew consent for health features.\n\nSettings: theme, units, notification choices and similar display options."
+    },
+    {
+      "heading": "Why we use it",
+      "body": "To give you the app you signed up for (our contract with you): your account, plans, suggested weights, Planner, reminders, Coach answers, subscription access and referral rewards.\n\nWith your explicit consent: life stage, period dates and progress photos. You can withdraw consent at any time in Profile, Privacy, which deletes that information.\n\nFor our legitimate interests: understanding how the app is used so we can improve it (analytics, which you can switch off), keeping Evoluma secure, preventing misuse of referrals, and handling questions or complaints.\n\nTo meet legal obligations: keeping safety and consent records, and the business and tax records the law requires.\n\nWe don't sell your data, use it for advertising or share it with advertisers, and we don't make decisions about you based solely on automated processing that have legal or similarly significant effects."
     },
     {
       "heading": "Life stage",
@@ -19,35 +30,55 @@
     },
     {
       "heading": "Period log",
-      "body": "Off by default. If you switch it on in Profile, Privacy and tick the consent screen, you can mark Period started and Period ended on a day in the Planner. We store those start and end dates only: no symptoms, no flow, no mood. We use them for a private dot on those days, to list Period symptoms first on the check-in if that day is logged, and later a short private note from your own training logs once you have three completed periods and six sessions on those days. We never predict your next period, fertile days or pregnancy. Dates are never sent to Evoluma Coach, analytics, advertisers, Apple, RevenueCat, notifications, share cards or monthly recaps. Turning the toggle off deletes every period date we hold and withdraws consent. You can also delete them by deleting your account."
+      "body": "Off by default. If you switch it on in Profile, Privacy and tick the consent screen, you can mark Period started and Period ended on a day in the Planner. We store those start and end dates only: no symptoms, no flow, no mood. We use them for a private dot on those days, to list Period symptoms first on the check-in if that day is logged, and later a short private note from your own training logs once you have three completed periods and six sessions on those days. We never predict your next period, fertile days or pregnancy. Dates are never sent to Evoluma Coach, analytics, advertisers, Apple, RevenueCat, notifications, share cards or monthly recaps. Turning the toggle off deletes every period date we hold and withdraws consent."
     },
     {
-      "heading": "What we do not store",
-      "body": "We do not collect fertility or ovulation data, calorie or macro targets, BMI or body-fat estimates. Period dates are stored only if you switch the period log on and consent. We do not store which daily check-in option you pick, only whether today's session was a lighter day. Progress photos are off unless you switch them on; if you do, they are never sent to an AI service."
+      "heading": "Progress photos",
+      "body": "Off until you switch them on in Profile, Privacy and agree to the consent screen. Photos are stored in a private folder that only your account can open, shown with links that expire after an hour, and never sent to an AI service, analytics, share cards or notifications. You can delete one photo or all of them."
+    },
+    {
+      "heading": "Evoluma Coach",
+      "body": "Coach is for members aged 18 and over. Anything you type in Coach is sent to our AI provider, Anthropic (Claude), so it can answer, and is kept in your chat history for 30 days, then deleted. Please don't type anything you'd rather not share, such as details about other people. We also send the current exercise or session, the guides that match your question, your plan answers (such as goals, training days and equipment) and a short summary of your recent training. We never send your name, email, bodyweight, progress photos, life stage, period dates, age range or other health information we hold about you. Anthropic processes this for us under contract and does not use it to train its AI models. The monthly recap sends session counts, minutes, exercise and machine names and award names, never weights, photos, health data, your name or email. Answers are labelled AI-generated, not medical advice. You can delete your chats at any time in Profile, Privacy."
+    },
+    {
+      "heading": "Analytics",
+      "body": "To see which parts of Evoluma help people and which don't, the app sends named events, such as finishing onboarding, opening the paywall or completing a session, to PostHog in the EU. Each event is linked to a random account ID and includes your device type, app version and a rough location (country and city) worked out from your connection. We don't send health information, photos, Coach messages, notes, your name or your email. You can switch analytics off at any time in Profile, Privacy, Usage analytics. If you're 16 or 17, we don't send any analytics."
+    },
+    {
+      "heading": "Who helps us run Evoluma",
+      "body": "We use a small number of service providers who process data for us under contract and only on our instructions:\n- Supabase: our database, sign-in and file storage, hosted in Frankfurt, Germany.\n- Apple: App Store payments and Sign in with Apple. Apple handles your payment under its own privacy policy.\n- Google: only if you choose Sign in with Google.\n- RevenueCat: keeps track of your subscription status. It receives your account ID and purchase details from Apple, not your name or health information.\n- PostHog: analytics, hosted in the EU (see Analytics).\n- Anthropic: the AI behind Evoluma Coach (see Evoluma Coach).\n- WorkoutX: our exercise demo videos. Your phone loads the videos from their servers, which see your device's internet address; we don't send them anything about you.\nReminders and timers are scheduled on your phone, so no notification service receives your plans. We may also share information if the law requires it, or to protect someone's safety."
+    },
+    {
+      "heading": "Data outside the UK",
+      "body": "Supabase and PostHog keep your data in the European Union, which the UK recognises as protecting personal data properly. RevenueCat and Anthropic may process data in the United States. When that happens, we rely on the protections UK law requires for international transfers, such as the UK Extension to the EU-US Data Privacy Framework or the UK's approved contract terms."
+    },
+    {
+      "heading": "How long we keep it",
+      "body": "Your account, answers and training history: until you delete your account. We never delete them because a subscription ends.\nCoach chats: 30 days, then deleted automatically. Coach usage logs (no message text): 12 months.\nLife stage, period dates and progress photos: until you turn them off, delete them or delete your account.\nAnalytics events: kept while they help us compare trends over time; we delete yours if you ask.\nSubscription records: Apple and RevenueCat keep purchase records as long as they need them for payments, refunds and tax."
     },
     {
       "heading": "If you're 16 or 17",
       "body": "Evoluma is for people aged 16 and over. We only store your age range, never your date of birth. If you tell us you're 16 or 17, we switch on extra protections: Evoluma Coach (AI), progress photos, the period log, life stage, and calorie and macro numbers can't be switched on (anything you switched on before stays yours to view, turn off or delete); we don't send usage analytics; and we never send you offers or news. These protections stay on until you update your age range in Profile, Your answers. If you're under 16, we don't create an account or store anything you've entered."
     },
     {
-      "heading": "Evoluma Coach",
-      "body": "Anything you type in Evoluma Coach is sent to our AI provider, Anthropic (Claude), so it can answer, and is kept in your chat history for 30 days. We also send the current exercise or session context, retrieved guides, and a short training summary. We never send your name, email, bodyweight, progress photos, onboarding statement answers, life stage, period dates or other health information we hold about you. You can delete your chats in Profile, Privacy. The monthly recap sends session counts, minutes, exercise and machine names, and award names, never weights, photos, health data, your name or email. Answers are labelled AI-generated, not medical advice."
+      "heading": "Your rights",
+      "body": "You can ask us for a copy of your data, to correct it, to delete it, to limit how we use it, or to object to how we use it (including analytics). You can withdraw any consent at any time. Many of these you can do yourself: edit your answers in Profile, export your workout history as a spreadsheet in Profile, switch features off in Profile, Privacy, and delete your account. For anything else, email {email} and we'll reply within one month. If you're unhappy with how we've handled your data, you can complain to the Information Commissioner's Office (ico.org.uk, 0303 123 1113), but please talk to us first so we can try to put it right."
     },
     {
-      "heading": "Analytics",
-      "body": "Named events such as finishing a session or opening the paywall may go to PostHog in the EU. We do not send health data, photos, prompts, answers or free-text notes."
+      "heading": "Delete your account",
+      "body": "Profile, Privacy, Delete account permanently removes your account and everything stored with it: your answers, training history, progress photos, life stage, period dates, health consents, Coach chats and referral records. Export your history first if you want a copy. Deleting your account doesn't cancel an Apple subscription, so cancel that in your Apple settings. To have your analytics history removed from PostHog as well, email {email}."
     },
     {
-      "heading": "Progress photos",
-      "body": "Photos are off until you switch them on in Profile. They live in a private folder and are shown with short-lived links. You can delete one photo or all of them."
+      "heading": "What we don't collect",
+      "body": "We don't collect fertility or ovulation data, symptom or mood diaries, calorie or macro targets, BMI or body-fat estimates, your contacts, your precise location or data from Apple Health. We don't store which daily check-in option you pick, only whether today's session was a lighter day."
     },
     {
-      "heading": "Where data lives",
-      "body": "App data is stored with Supabase in the UK or EU. Subscriptions use RevenueCat. Coach answers are processed by Anthropic. You can export your workout history as a spreadsheet from Profile."
+      "heading": "Keeping it safe",
+      "body": "Data travels over encrypted connections. Each account can only read its own data, enforced by our database rules. Progress photos live in a private folder. Secret keys stay on our servers, never in the app."
     },
     {
-      "heading": "Delete your data",
-      "body": "Profile, Privacy, Delete account removes your account and the data stored with it, including life stage, period dates, health consents and Coach chats. You can also write to hello@evoluma.app."
+      "heading": "Changes to this policy",
+      "body": "If we change how we use your data, we'll update this policy and the date at the top. If a change matters, we'll tell you in the app first, and we'll ask for your consent again where the law needs it."
     }
   ]
 }

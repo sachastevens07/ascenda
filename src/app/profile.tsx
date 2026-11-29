@@ -56,7 +56,7 @@ import {
 } from '@/lib/reminders';
 import { fetchHideAchievements, saveHideAchievements } from '@/lib/achievements';
 import { fetchPhotosEnabled, hasPhotosConsent, savePhotosEnabled } from '@/lib/progressPhotos';
-import { isAnalyticsEnabled, track } from '@/lib/analytics';
+import { getAnalyticsAllowed, isAnalyticsEnabled, setAnalyticsAllowed, track } from '@/lib/analytics';
 import { countOwnedCustomWorkouts } from '@/lib/customWorkouts';
 import { CONTACT_EMAIL, openContactEmail } from '@/lib/legal';
 import { fetchHideQuote, saveHideQuote } from '@/lib/quotes';
@@ -199,6 +199,16 @@ export default function ProfileScreen() {
   const [hideMacros, setHideMacros] = useState(false);
   // 16 and 17: 18+ features are hidden; anything already on can still be turned off.
   const under18 = useUnder18();
+  const [analyticsAllowed, setAnalyticsAllowedState] = useState(true);
+  useEffect(() => {
+    let active = true;
+    void getAnalyticsAllowed().then((allowed) => {
+      if (active) setAnalyticsAllowedState(allowed);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [photosEnabled, setPhotosEnabled] = useState(false);
   const [welcomeBackPreview, setWelcomeBackPreview] = useState(false);
   const [handOffPreview, setHandOffPreview] = useState(false);
@@ -998,6 +1008,22 @@ export default function ProfileScreen() {
                 onPress={() => void handleWithdrawLifeStage()}
               />
             ) : null}
+            <SettingsRow
+              title={privacySettingsCopy.analytics}
+              subtitle={
+                under18
+                  ? privacySettingsCopy.analytics_under_18
+                  : analyticsAllowed
+                    ? privacySettingsCopy.analytics_on
+                    : privacySettingsCopy.analytics_off
+              }
+              onPress={() => {
+                if (under18) return;
+                const next = !analyticsAllowed;
+                setAnalyticsAllowedState(next);
+                setAnalyticsAllowed(next).catch(() => setAnalyticsAllowedState(!next));
+              }}
+            />
             <SettingsRow
               title={COACH_UI.delete_all}
               subtitle="Removes Coach chats kept for 30 days. Delete one chat from Coach, Your chats."

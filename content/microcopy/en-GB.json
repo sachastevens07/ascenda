@@ -874,8 +874,8 @@
       "banner_cta": "Invite a friend",
       "hero_title": "Train with a friend",
       "screen_title": "Refer a friend",
-      "screen_headline": "Get {extend_days} days free for every successful invite",
-      "screen_body": "You get {extend_days} days free every time a friend starts a paid plan with your invite. She gets {friend_trial_days} days free.",
+      "screen_headline": "Get {extend_days} days free when a friend joins",
+      "screen_body": "You get {extend_days} days free when a friend starts a paid plan with your invite, up to 2 times a year. She gets {friend_trial_days} days free.",
       "photo_caption": "Share Evoluma with a friend",
       "invite_via": "Invite friends",
       "share_row": "Share invite",
@@ -895,7 +895,7 @@
       "how_it_works": [
         "Share your link with a friend who is new to Evoluma.",
         "She gets {friend_trial_days} days free.",
-        "When she starts a paid plan, you get {extend_days} days free."
+        "When she starts a paid plan, you get {extend_days} days free (up to 2 rewards a year)."
       ],
       "status": {
         "invited": "Invited",
@@ -977,6 +977,10 @@
         "hide_achievements": "Hide awards",
         "hide_quote": "Hide daily quote",
         "hide_macros": "Hide recipe nutrition",
+        "analytics": "Usage analytics",
+        "analytics_on": "On. Anonymous app events help us improve Evoluma. No health data or messages.",
+        "analytics_off": "Off. Nothing about how you use the app is sent.",
+        "analytics_under_18": "Off. We don't collect usage analytics for members under 18.",
         "export": "Export my data",
         "export_body": "We'll create a CSV file of your sessions and sets.",
         "delete_account": "Delete account"

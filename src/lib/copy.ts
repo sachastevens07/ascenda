@@ -21,6 +21,10 @@ export const privacySettingsCopy = {
   hide_achievements: profile.privacy.hide_achievements,
   hide_quote: profile.privacy.hide_quote,
   hide_macros: profile.privacy.hide_macros,
+  analytics: profile.privacy.analytics,
+  analytics_on: profile.privacy.analytics_on,
+  analytics_off: profile.privacy.analytics_off,
+  analytics_under_18: profile.privacy.analytics_under_18,
 } as const;
 
 /** Surrounding safety strings. The full disclaimer body stays in src/lib/disclaimer.ts. */

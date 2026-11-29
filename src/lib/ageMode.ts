@@ -21,7 +21,8 @@ export function isUnder18(): boolean {
   return under18;
 }
 
-function subscribe(listener: () => void): () => void {
+/** For non-React listeners (analytics switches itself off for under-18s). */
+export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
