@@ -12,6 +12,8 @@ import {
 } from '@/lib/coach';
 import { aiLimitBypassPayload } from '@/lib/devFlags';
 import { getQuizAnswers, type Profile } from '@/lib/profile';
+import { syncServerSubscription } from '@/lib/serverSubscription';
+import { getSubscriptionAccess } from '@/lib/subscription';
 import { supabase } from '@/lib/supabase';
 
 export type CoachOutcome =
@@ -89,8 +91,7 @@ export async function requestCoachAnswer(input: {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const { data, error, response } = await supabase.functions.invoke('coach', {
-    body: {
+  const body = {
       // Never include life_stage or period dates. Special-category health data stays on-device/DB only.
       message: input.message,
       context: input.context,
@@ -101,15 +102,27 @@ export async function requestCoachAnswer(input: {
       her_training: input.herTraining ?? {},
       stretches_enabled: isFeatureEnabled('stretches'),
       ...aiLimitBypassPayload(),
-    },
-    headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
-  });
+  };
+  const headers = session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined;
+  let { data, error, response } = await supabase.functions.invoke('coach', { body, headers });
+  // 401 while the app says she's subscribed = the server's copy of her plan is behind
+  // (just bought, or a sandbox renewal). Refresh it from RevenueCat once and try again.
+  if (response?.status === 401 && getSubscriptionAccess().isPro && (await syncServerSubscription())) {
+    ({ data, error, response } = await supabase.functions.invoke('coach', { body, headers }));
+  }
   if (__DEV__) {
+    let detail: unknown = null;
+    try {
+      if (error && response && typeof response.clone === 'function') detail = await response.clone().json();
+    } catch {
+      /* no body */
+    }
     console.log('coach', {
       status: response?.status ?? null,
       error: error?.message ?? null,
       ok: asRecord(data).ok ?? null,
-      reason: asRecord(data).reason ?? null,
+      reason: asRecord(data).reason ?? asRecord(detail).reason ?? null,
+      detail: asRecord(detail).error ?? null,
     });
   }
   const payload = asRecord(data);
