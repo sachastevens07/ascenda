@@ -41,13 +41,26 @@ const REMINDER_CHANNEL_ID = 'reminders';
 const DEV_OVERRIDE_KEY = 'dev-access-override';
 
 // Expo Go only accepts a Test Store key (test_...): it can't reach the real stores.
-const API_KEY =
+const RAW_API_KEY =
   (__DEV__ ? process.env.EXPO_PUBLIC_REVENUECAT_TEST_KEY : undefined) ||
   Platform.select({
     ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
     android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
   }) ||
   '';
+
+/**
+ * RevenueCat deliberately crashes a release build (TestFlight, App Store) configured with a Test Store
+ * key (test_...). If one ever lands in the production environment on expo.dev, skip RevenueCat instead:
+ * the app opens and the paywall says purchases aren't available, rather than crashing on launch.
+ */
+const TEST_KEY_IN_RELEASE = !__DEV__ && RAW_API_KEY.trim().startsWith('test_');
+if (TEST_KEY_IN_RELEASE) {
+  console.error(
+    'RevenueCat: a Test Store key (test_...) is set for this release build. Put the App Store key (appl_...) in EXPO_PUBLIC_REVENUECAT_IOS_KEY for the production environment on expo.dev, then build again.'
+  );
+}
+const API_KEY = TEST_KEY_IN_RELEASE ? '' : RAW_API_KEY.trim();
 
 /** Server and Profile use these. `isPro` is true for trial, active and grace. */
 export type SubscriptionAccess = 'none' | 'trial' | 'active' | 'grace' | 'expired';
