@@ -115,9 +115,23 @@ Deno.serve(async (req) => {
     return json({ ok: false, reason: 'not_configured', step: 'config' }, 500);
   }
 
+  // Forgive common paste slips: quotes, spaces, or the Key ID copied as the file name (AuthKey_XXXXXXXXXX.p8).
+  const clean = (value: string) => value.replace(/["'\s]/g, '');
+  const team = clean(teamId);
+  const kid = clean(keyId).replace(/^AuthKey_/i, '').replace(/\.p8$/i, '');
+  // Both are 10 letters or digits. Say which one looks wrong (never echo the value).
+  if (!/^[A-Z0-9]{10}$/.test(team)) {
+    console.log('revoke-apple: APPLE_TEAM_ID is not 10 capital letters or digits', team.length);
+    return json({ ok: false, reason: 'not_configured', step: 'config', apple_error: `team_id_format_${team.length}_chars` }, 500);
+  }
+  if (!/^[A-Z0-9]{10}$/.test(kid)) {
+    console.log('revoke-apple: APPLE_KEY_ID is not 10 capital letters or digits', kid.length);
+    return json({ ok: false, reason: 'not_configured', step: 'config', apple_error: `key_id_format_${kid.length}_chars` }, 500);
+  }
+
   let secret: string;
   try {
-    secret = await clientSecret(teamId.trim(), keyId.trim(), p8, clientId.trim());
+    secret = await clientSecret(team, kid, p8, clean(clientId));
   } catch (error) {
     // The .p8 couldn't be read: usually a partial paste or the wrong file.
     console.log('revoke-apple: key could not be read', (error as Error).name);
