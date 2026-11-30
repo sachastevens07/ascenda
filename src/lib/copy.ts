@@ -458,3 +458,17 @@ export const challengesCopy = {
   switch_body: challenges.switch_body,
   ended_quietly: challenges.ended_quietly,
 } as const;
+
+/** Profile, Privacy, Delete account (including the Sign in with Apple disconnect, 30 November 2026). */
+export const deleteAccountCopy = {
+  title: profile.delete_account_title,
+  body: profile.delete_account_body,
+  confirm: profile.delete_account_cta,
+  keep: profile.delete_account_keep,
+  appleNote: profile.delete_account_apple_note,
+  appleFailedTitle: profile.delete_account_apple_failed_title,
+  appleFailedBody: profile.delete_account_apple_failed_body,
+  tryAgain: profile.delete_account_try_again,
+  deleteAnyway: profile.delete_account_anyway,
+  failedTitle: profile.delete_account_failed_title,
+} as const;

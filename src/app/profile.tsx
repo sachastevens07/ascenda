@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +24,7 @@ import {
 import { useTheme, type ThemePreference } from '@/constants/theme';
 import {
   appearanceSectionTitle,
+  deleteAccountCopy,
   fillCopy,
   privacySettingsCopy,
   lockedHomeCopy,
@@ -78,6 +79,7 @@ import {
   fetchPeriodLogs,
   withdrawPeriodLogConsent,
 } from '@/lib/periodLog';
+import { disconnectAppleBeforeDelete, hasAppleIdentity } from '@/lib/appleAuth';
 import { useUnder18 } from '@/lib/ageMode';
 import { LIFE_STAGE_CONSENT_SCREEN, LIFE_STAGE_SCREEN } from '@/lib/onboardingContent';
 import {
@@ -593,25 +595,47 @@ export default function ProfileScreen() {
     }
   }
 
-  function requestDeleteAccount() {
+  async function requestDeleteAccount() {
+    // Apple accounts get one extra line: Apple will ask her to confirm (see disconnectAppleBeforeDelete).
+    const apple = Platform.OS === 'ios' && (await hasAppleIdentity());
     showDialog(
-      'Delete your account?',
-      'This removes your account and the data stored with it, including sessions, photos and saved workouts. You can create a new account later if you want.',
+      deleteAccountCopy.title,
+      apple ? `${deleteAccountCopy.body}\n\n${deleteAccountCopy.appleNote}` : deleteAccountCopy.body,
       [
-        { text: 'Delete account', style: 'destructive', onPress: () => void handleDeleteAccount() },
-        { text: 'Keep account', style: 'cancel' },
+        { text: deleteAccountCopy.confirm, style: 'destructive', onPress: () => void handleDeleteAccount() },
+        { text: deleteAccountCopy.keep, style: 'cancel' },
       ]
     );
   }
 
   async function handleDeleteAccount() {
     setIsDeleting(true);
+    // Sign in with Apple accounts: disconnect from her Apple ID first (App Store guideline 5.1.1(v)).
+    const apple = await disconnectAppleBeforeDelete();
+    if (apple.status === 'cancelled') {
+      setIsDeleting(false);
+      return;
+    }
+    if (apple.status === 'error') {
+      setIsDeleting(false);
+      showDialog(deleteAccountCopy.appleFailedTitle, deleteAccountCopy.appleFailedBody, [
+        { text: deleteAccountCopy.tryAgain, onPress: () => void handleDeleteAccount() },
+        { text: deleteAccountCopy.deleteAnyway, style: 'destructive', onPress: () => void finishDeleteAccount() },
+        { text: deleteAccountCopy.keep, style: 'cancel' },
+      ]);
+      return;
+    }
+    await finishDeleteAccount();
+  }
+
+  async function finishDeleteAccount() {
+    setIsDeleting(true);
     try {
       await deleteAccount();
     } catch (error) {
       setIsDeleting(false);
       showDialog(
-        'Couldn’t delete your account',
+        deleteAccountCopy.failedTitle,
         error instanceof Error ? error.message : 'Check your connection and try again.'
       );
     }
@@ -1058,7 +1082,7 @@ export default function ProfileScreen() {
               title={isDeleting ? 'Deleting account…' : 'Delete account'}
               subtitle="Removes your account and the data stored with it."
               onPress={() => {
-                if (!isDeleting) requestDeleteAccount();
+                if (!isDeleting) void requestDeleteAccount();
               }}
               last
             />

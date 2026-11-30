@@ -65,3 +65,8 @@ static_files = [ "./functions/ask-ascenda/prompt.md" ]
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/sync-subscription/index.ts"
+
+[functions.revoke-apple]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/revoke-apple/index.ts"

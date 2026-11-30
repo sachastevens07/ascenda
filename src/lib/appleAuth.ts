@@ -86,4 +86,53 @@ export async function linkAppleToCurrentUser(): Promise<AppleResult> {
   return { status: 'ok' };
 }
 
+/** True when her account has a Sign in with Apple identity (linked or signed up with Apple). */
+export async function hasAppleIdentity(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    return Boolean(data.user?.identities?.some((identity) => identity.provider === 'apple'));
+  } catch {
+    return false;
+  }
+}
+
+export type AppleDisconnectResult =
+  /** No Apple sign-in on this account (or not an iPhone): nothing to disconnect. */
+  | { status: 'skipped' }
+  | { status: 'ok' }
+  | { status: 'cancelled' }
+  | { status: 'error' };
+
+/**
+ * Before deleting her account: Apple confirms (Face ID), then our revoke-apple function swaps the
+ * one-time code for her Apple token and revokes it, so Evoluma no longer appears under
+ * "Sign in with Apple" in her Apple ID settings. Required by App Store guideline 5.1.1(v).
+ */
+export async function disconnectAppleBeforeDelete(): Promise<AppleDisconnectResult> {
+  if (Platform.OS !== 'ios' || !(await hasAppleIdentity())) return { status: 'skipped' };
+  if (!(await appleSignInAvailable())) return { status: 'error' };
+  let code: string | null = null;
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    code = credential.authorizationCode;
+  } catch (error) {
+    const errorCode = (error as { code?: string }).code;
+    if (errorCode === 'ERR_REQUEST_CANCELED' || errorCode === 'ERR_CANCELED') return { status: 'cancelled' };
+    return { status: 'error' };
+  }
+  if (!code) return { status: 'error' };
+  try {
+    const { data, error } = await supabase.functions.invoke('revoke-apple', {
+      body: { authorizationCode: code },
+    });
+    if (error || !(data as { ok?: boolean } | null)?.ok) {
+      if (__DEV__) console.warn('[revoke-apple]', error?.message ?? (data as { reason?: string } | null)?.reason);
+      return { status: 'error' };
+    }
+    return { status: 'ok' };
+  } catch {
+    return { status: 'error' };
+  }
+}
+
 export { AppleAuthentication };

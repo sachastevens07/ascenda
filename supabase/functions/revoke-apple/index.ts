@@ -1,0 +1,141 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+/**
+ * Disconnects Evoluma from her Apple ID before her account is deleted (App Store guideline
+ * 5.1.1(v): apps with Sign in with Apple must revoke the user's Apple tokens on deletion).
+ *
+ * The app asks Apple to confirm (Face ID) just before deleting, and sends the one-time
+ * authorization code here. We exchange it for her refresh token and revoke it at once,
+ * so nothing is stored and it also works for people who signed in before this existed.
+ * Logs nothing about her.
+ *
+ * Secrets (Supabase, Edge Functions, Secrets):
+ *   APPLE_TEAM_ID      10 characters, top right of developer.apple.com/account
+ *   APPLE_KEY_ID       10 characters, the "Sign in with Apple" key's ID
+ *   APPLE_PRIVATE_KEY  the key file's contents (.p8). With or without the BEGIN/END lines.
+ *   APPLE_CLIENT_ID    optional, the app's bundle ID; defaults to app.evoluma
+ */
+
+const APPLE = 'https://appleid.apple.com';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+type Reason = 'unauthorized' | 'bad_request' | 'not_configured' | 'apple_rejected' | 'failed';
+
+function json(body: { ok: true } | { ok: false; reason: Reason }, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json' },
+  });
+}
+
+function base64url(bytes: Uint8Array | string): string {
+  const raw = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes;
+  let binary = '';
+  for (const byte of raw) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Accepts the .p8 file as pasted: with or without header lines, real or escaped line breaks. */
+function pkcs8FromP8(p8: string): ArrayBuffer {
+  const body = p8
+    .replace(/\\n/g, '\n')
+    .replace(/-----(BEGIN|END) PRIVATE KEY-----/g, '')
+    .replace(/\s+/g, '');
+  const binary = atob(body);
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0)).buffer as ArrayBuffer;
+}
+
+/** Apple's client secret: a short-lived ES256 JWT signed with the Sign in with Apple key. */
+async function clientSecret(teamId: string, keyId: string, p8: string, clientId: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pkcs8FromP8(p8),
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    false,
+    ['sign'],
+  );
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64url(JSON.stringify({ alg: 'ES256', kid: keyId, typ: 'JWT' }));
+  const payload = base64url(
+    JSON.stringify({ iss: teamId, iat: now, exp: now + 300, aud: APPLE, sub: clientId }),
+  );
+  const signingInput = `${header}.${payload}`;
+  // WebCrypto returns the raw r||s signature, which is exactly what JWS ES256 expects.
+  const signature = await crypto.subtle.sign(
+    { name: 'ECDSA', hash: 'SHA-256' },
+    key,
+    new TextEncoder().encode(signingInput),
+  );
+  return `${signingInput}.${base64url(new Uint8Array(signature))}`;
+}
+
+async function postForm(path: string, form: Record<string, string>): Promise<Response> {
+  return await fetch(`${APPLE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(form).toString(),
+    signal: AbortSignal.timeout(10_000),
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return json({ ok: false, reason: 'bad_request' }, 405);
+
+  // Signed-in users only (verify_jwt is on as well).
+  const authHeader = req.headers.get('Authorization') ?? '';
+  const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+  const { data: userData } = await userClient.auth.getUser();
+  if (!userData.user) return json({ ok: false, reason: 'unauthorized' }, 401);
+
+  let code = '';
+  try {
+    const body = (await req.json()) as { authorizationCode?: unknown };
+    code = typeof body.authorizationCode === 'string' ? body.authorizationCode.trim() : '';
+  } catch {
+    // Falls through to bad_request.
+  }
+  if (!code || code.length > 2000) return json({ ok: false, reason: 'bad_request' }, 400);
+
+  const teamId = Deno.env.get('APPLE_TEAM_ID');
+  const keyId = Deno.env.get('APPLE_KEY_ID');
+  const p8 = Deno.env.get('APPLE_PRIVATE_KEY');
+  const clientId = Deno.env.get('APPLE_CLIENT_ID') || 'app.evoluma';
+  if (!teamId || !keyId || !p8) return json({ ok: false, reason: 'not_configured' }, 500);
+
+  try {
+    const secret = await clientSecret(teamId, keyId, p8, clientId);
+
+    // 1. Swap the one-time code for her refresh token.
+    const tokenRes = await postForm('/auth/token', {
+      client_id: clientId,
+      client_secret: secret,
+      code,
+      grant_type: 'authorization_code',
+    });
+    if (!tokenRes.ok) return json({ ok: false, reason: 'apple_rejected' }, 502);
+    const tokens = (await tokenRes.json()) as { refresh_token?: string; access_token?: string };
+    const token = tokens.refresh_token ?? tokens.access_token;
+    const hint = tokens.refresh_token ? 'refresh_token' : 'access_token';
+    if (!token) return json({ ok: false, reason: 'apple_rejected' }, 502);
+
+    // 2. Revoke it. Apple answers 200 with an empty body on success.
+    const revokeRes = await postForm('/auth/revoke', {
+      client_id: clientId,
+      client_secret: secret,
+      token,
+      token_type_hint: hint,
+    });
+    if (!revokeRes.ok) return json({ ok: false, reason: 'apple_rejected' }, 502);
+    return json({ ok: true });
+  } catch {
+    return json({ ok: false, reason: 'failed' }, 500);
+  }
+});

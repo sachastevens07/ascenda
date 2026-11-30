@@ -989,6 +989,13 @@
       "delete_account_body": "This permanently deletes your account and all your data, including your history and photos. It can't be undone. If you have a subscription, cancel it in your Apple settings too.",
       "delete_account_cta": "Delete my account",
       "delete_account_confirm_hint": "Type DELETE to confirm",
+      "delete_account_keep": "Keep account",
+      "delete_account_apple_note": "You signed in with Apple, so Apple will ask you to confirm. That lets us disconnect Evoluma from your Apple ID too.",
+      "delete_account_apple_failed_title": "We couldn't disconnect Apple",
+      "delete_account_apple_failed_body": "Your account hasn't been deleted yet. You can try again, or delete it anyway and remove Evoluma yourself in Settings, your name, Sign in with Apple.",
+      "delete_account_try_again": "Try again",
+      "delete_account_anyway": "Delete anyway",
+      "delete_account_failed_title": "Couldn't delete your account",
       "sign_out": "Sign out",
       "contact_body": "Questions, ideas or something not working? We'd love to hear from you."
     },

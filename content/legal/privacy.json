@@ -66,7 +66,7 @@
     },
     {
       "heading": "Delete your account",
-      "body": "Profile, Privacy, Delete account permanently removes your account and everything stored with it: your answers, training history, progress photos, life stage, period dates, health consents, Coach chats and referral records. Export your history first if you want a copy. Deleting your account doesn't cancel an Apple subscription, so cancel that in your Apple settings. To have your analytics history removed from PostHog as well, email {email}."
+      "body": "Profile, Privacy, Delete account permanently removes your account and everything stored with it: your answers, training history, progress photos, life stage, period dates, health consents, Coach chats and referral records. If you signed in with Apple, Apple asks you to confirm and we disconnect Evoluma from your Apple ID. Export your history first if you want a copy. Deleting your account doesn't cancel an Apple subscription, so cancel that in your Apple settings. To have your analytics history removed from PostHog as well, email {email}."
     },
     {
       "heading": "What we don't collect",
