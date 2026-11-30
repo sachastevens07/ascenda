@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Evoluma</title>
+<meta name="description" content="This page doesn&#39;t exist.">
+<link rel="canonical" href="https://evoluma.app/404.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Page not found | Evoluma">
+<meta property="og:description" content="This page doesn&#39;t exist.">
+<meta property="og:url" content="https://evoluma.app/404.html">
+<meta property="og:image" content="https://evoluma.app/images/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBF7F4">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preload" href="fonts/Fraunces_600SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="images/app-icon.png" alt="" width="36" height="36">Evoluma</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#features" class="hide-sm">Features</a>
+      <a href="index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="support.html">Support</a>
+      
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="doc"><div class="wrap" style="display:block;max-width:640px">
+  <h1>We couldn't find that page</h1>
+  <p class="meta">It may have moved, or the link may be wrong.</p>
+  <p><a class="btn" href="index.html">Go to the home page</a></p>
+</div></div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="about">
+      <a class="brand" href="index.html"><img src="images/app-icon.png" alt="" width="36" height="36">Evoluma</a>
+      <p style="margin-top:12px;max-width:30em">Strength training for women, made less intimidating. General fitness guidance for people aged 16 and over, not medical advice.</p>
+    </div>
+    <nav aria-label="App"><b>Evoluma</b><a href="index.html#features">Features</a><a href="index.html#pricing">Pricing</a><a href="support.html">Support</a></nav>
+    <nav aria-label="Legal"><b>Legal</b><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="mailto:hello@evoluma.app">hello@evoluma.app</a></nav>
+    <div class="legal"><span>&copy; 2026 Alexander Michail Stevens, trading as Evoluma</span><span>Photos are illustrative and do not show real Evoluma members.</span></div>
+  </div>
+</footer>
+<script>
+{const t=document.getElementById('top');const on=()=>t.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',on,{passive:true});on();}
+{
+  // Scroll reveal: items fade and rise into place as they come into view, siblings one after another.
+  const sel='.hero .lead,.hero .cta-row,.hero .ticks,.head,.steps li,.feature .pic,.feature .txt,.grid>div,.vals>div,.plan,.small-print,.close';
+  const items=[...document.querySelectorAll(sel)];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm&&'IntersectionObserver' in window&&items.length){
+    for(const el of items){
+      el.classList.add('rv');
+      const sibs=[...el.parentElement.children].filter(c=>c.matches(sel));
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),5)*90+'ms';
+    }
+    const io=new IntersectionObserver((es)=>{for(const e of es){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}},{rootMargin:'0px 0px -10% 0px',threshold:0.12});
+    items.forEach((el)=>io.observe(el));
+  }
+}
+</script>
+</body>
+</html>

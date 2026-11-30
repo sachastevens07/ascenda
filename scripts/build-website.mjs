@@ -351,6 +351,19 @@ writeFileSync(join(out, 'privacy.html'), legalPage({ file: 'privacy.html', doc: 
 writeFileSync(join(out, 'terms.html'), legalPage({ file: 'terms.html', doc: terms }));
 writeFileSync(join(out, 'support.html'), support);
 writeFileSync(
+  join(out, '404.html'),
+  page({
+    file: '404.html',
+    title: 'Page not found | Evoluma',
+    description: "This page doesn't exist.",
+    body: `<div class="doc"><div class="wrap" style="display:block;max-width:640px">
+  <h1>We couldn't find that page</h1>
+  <p class="meta">It may have moved, or the link may be wrong.</p>
+  <p><a class="btn" href="index.html">Go to the home page</a></p>
+</div></div>`,
+  }),
+);
+writeFileSync(
   join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'support.html', 'privacy.html', 'terms.html']
     .map((f) => `  <url><loc>${site.site_url}/${f}</loc></url>`)

@@ -59,3 +59,4 @@ tmp_cofid_xlsx/
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
+.wrangler/

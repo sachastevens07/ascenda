@@ -1,0 +1,6 @@
+# Files in website/ that are not part of the public site
+wrangler.jsonc
+.assetsignore
+README.md
+site.config.json
+.wrangler/
