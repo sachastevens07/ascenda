@@ -54,7 +54,7 @@ function getAnnualSaving(packages: PurchasesPackage[]): number | null {
   const annual = packages.find((item) => item.packageType === 'ANNUAL');
   const monthly = packages.find((item) => item.packageType === 'MONTHLY');
   if (!annual || !monthly || monthly.product.price <= 0) return null;
-  // Rounded down, so the saving is never overstated (£59.99 vs 12 × £9.99 is 49.96%, shown as 49%).
+  // Rounded down, so the saving is never overstated (£59.99 vs 12 × £12.99 is 61.52%, shown as 61%).
   const saving = Math.floor((1 - annual.product.price / (monthly.product.price * 12)) * 100);
   return saving > 0 ? saving : null;
 }

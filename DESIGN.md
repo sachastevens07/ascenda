@@ -636,7 +636,7 @@ This section overrides anything earlier about Pro badges, FreeBadges, LockedOver
 - Benefits card (`surface`, 4 rows with icons): "Your full plan, week by week"; "Guides for every machine, so nothing feels unfamiliar"; "Track lifts and see yourself get stronger"; one rotating per phase as features ship (cardio, recipes, "Scan any machine").
 - Plan options as two large selectable cards (`xl` radius):
   - Annual (pre-selected, `brand` border and `brandSoft` fill): "Annual", "7 days free, then £59.99 a year", "About £5 a month" in `bodySm`, a `pro` gold tag "Best value" (only if true).
-  - Monthly: "Monthly", "£9.99 a month", no trial line.
+  - Monthly: "Monthly", "£12.99 a month", no trial line.
 - PrimaryButton (plum): "Start my free trial" (annual) or "Subscribe" (monthly).
 - Under the button, `bodySm inkMuted`: "Cancel anytime in Settings. We'll remind you 2 days before your trial ends."
 - Footer links: Restore purchases · Terms · Privacy.

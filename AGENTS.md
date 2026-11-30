@@ -67,7 +67,7 @@ Evoluma is a **subscription app**. She can download it and complete onboarding f
 | Plan | Price | Trial | Notes |
 |---|---|---|---|
 | Annual | £59.99/year (shown as "about £5 a month") | 7 days free | Pre-selected; "Most popular" or "Best value" label only if true |
-| Monthly | £9.99/month | None | Shown alongside so the annual saving is clear |
+| Monthly | £12.99/month (was £9.99; raised 30 November 2026 before launch so the annual plan saves about 61%, still below EvolveYou and Sweat at £15 to £20) | None | Shown alongside so the annual saving is clear |
 - No weekly plans. No lifetime plan at launch.
 - Prices can rise as cardio, Food and AI ship (e.g. annual to £79.99). Existing subscribers keep their price (RevenueCat price-change handling); never surprise anyone.
 - Later: RevenueCat price experiments (e.g. £49.99 vs £59.99 vs £69.99 a year) once there's enough traffic.
@@ -506,7 +506,7 @@ Build in this order. Show me each migration before running it, and ask before ad
 - Remove: Pro badges and FreeBadges inside the app, locked previews (blurred weeks), the 4 custom workout limit and duplicate counting, free AI quotas, free/Pro routine flags in the UI, and every contextual "Unlock with Pro" paywall. Keep `is_pro` columns in the database but stop using them (they may be useful for a future tier).
 - Server-side protection: routine weeks, exercise prescriptions, recipes, Learn article bodies and AI Edge Functions only return content to users with an active entitlement. Use a Supabase table synced from RevenueCat webhooks (`subscriptions`: user_id, entitlement, status, expires_at, updated_at) and check it in RLS policies and Edge Functions. Plan-reveal data for her own recommended routine (name, description, cover, why it suits her, week 1 overview) stays readable without a subscription.
 - Update Profile → Plan and subscription: status (trial ends on, renews on, expired), Manage subscription, Restore purchases.
-- Update RevenueCat: products `evoluma_annual` (renamed 27 November 2026; the `ascenda_` products were created in a stray App Store Connect app and Apple never reuses product IDs) (£59.99, 7-day introductory free trial) and `evoluma_monthly` (£9.99, no trial), one offering with both, the `ascenda_pro` entitlement attached to both. Tell me exactly what to set up in App Store Connect and RevenueCat.
+- Update RevenueCat: products `evoluma_annual` (renamed 27 November 2026; the `ascenda_` products were created in a stray App Store Connect app and Apple never reuses product IDs) (£59.99, 7-day introductory free trial) and `evoluma_monthly` (£12.99, no trial), one offering with both, the `ascenda_pro` entitlement attached to both. Tell me exactly what to set up in App Store Connect and RevenueCat.
 
 **C1. Subscription compliance (UK DMCC Act, expected from January 2027; Apple guidelines)**
 - Paywall shows clearly: price, billing period, trial length, when she'll be charged, how to cancel.
