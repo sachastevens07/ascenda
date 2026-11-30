@@ -13,7 +13,9 @@
         "usesNonExemptEncryption": false
       },
       "bundleIdentifier": "app.evoluma",
-      "infoPlist": {},
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
       "usesAppleSignIn": true
     },
     "android": {
