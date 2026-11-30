@@ -46,6 +46,9 @@ import { coachHerTraining, historyFromMessages, requestCoachAnswer } from '@/lib
 import { currentEnrolmentWeek, fetchActiveEnrolment } from '@/lib/routines';
 import { aiCopy, fillCopy, under18Copy } from '@/lib/copy';
 import { useUnder18 } from '@/lib/ageMode';
+import { loadCoachToday, type CoachToday } from '@/lib/coachToday';
+import { isSessionStartCancelled } from '@/lib/firstSession';
+import { openLogger, startRoutineLogger } from '@/lib/startLogger';
 import { ensureSubscribed, useSubscriptionGate } from '@/lib/paywall';
 import { useProfile } from '@/lib/profile';
 import { callEmergencyPhrase } from '@/lib/region';
@@ -187,8 +190,27 @@ function CoachChat() {
       isCurrent = false;
     };
   }, []);
-  const sessionToday = parseSessionParam(Array.isArray(params.session) ? params.session[0] : params.session);
-  const sessionId = context.type === 'session_today' ? context.id : undefined;
+  const sessionFromLogger = parseSessionParam(Array.isArray(params.session) ? params.session[0] : params.session);
+  const loggerSessionId = context.type === 'session_today' ? context.id : undefined;
+
+  // Opened from Home or a header, not the logger: work out today's session ourselves, so
+  // "Short on time" and "Something's taken" have exercises to rework (30 November 2026).
+  const [today, setToday] = useState<CoachToday | null>(null);
+  const todayPromise = useRef<Promise<CoachToday | null> | null>(null);
+  const needsToday = sessionFromLogger.length === 0 && !loggerSessionId;
+  useEffect(() => {
+    if (!needsToday) return;
+    let active = true;
+    todayPromise.current = loadCoachToday();
+    void todayPromise.current.then((value) => {
+      if (active) setToday(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsToday]);
+  const sessionToday = sessionFromLogger.length > 0 ? sessionFromLogger : (today?.exercises ?? []);
+  const sessionId = loggerSessionId ?? (today?.kind === 'active' ? today.sessionId : undefined);
 
   const [draft, setDraft] = useState(preset);
   const [messages, setMessages] = useState<CoachMessage[]>([]);
@@ -251,13 +273,15 @@ function CoachChat() {
     };
     setMessages((current) => [...current, userMessage]);
     try {
+      // The first message can arrive before today's session has loaded (a starter card tapped at once).
+      const resolvedToday = needsToday && !today && todayPromise.current ? await todayPromise.current : today;
       const outcome = await requestCoachAnswer({
         message: question,
         context,
         conversationId,
         newChat: !conversationId,
         history: historyFromMessages(messages),
-        sessionToday,
+        sessionToday: sessionFromLogger.length > 0 ? sessionFromLogger : (resolvedToday?.exercises ?? []),
         herTraining: coachHerTraining(profile, activeRoutine),
       });
       if (outcome.kind === 'limit') {
@@ -302,11 +326,31 @@ function CoachChat() {
         setCardState((current) => ({ ...current, [card.id]: 'dismissed' }));
         return;
       }
-      const result = await applyCoachCard(card, button, sessionId);
-      if (card.type === 'session_change' && button === 'Use this') {
+      const usingChange = card.type === 'session_change' && button === 'Use this';
+      // From Home with nothing in progress: start her planned session, then apply Coach's changes to it.
+      let targetSessionId = sessionId;
+      let openAfter = false;
+      if (usingChange && !targetSessionId && today?.kind === 'planned') {
+        try {
+          const started = await startRoutineLogger(today.start);
+          targetSessionId = started.sessionId;
+          openAfter = true;
+        } catch (error) {
+          if (isSessionStartCancelled(error)) return;
+          throw error;
+        }
+      } else if (usingChange && !loggerSessionId && today?.kind === 'active') {
+        openAfter = true;
+      }
+      const result = await applyCoachCard(card, button, targetSessionId);
+      if (usingChange) {
         Keyboard.dismiss();
         setCardState((current) => ({ ...current, [card.id]: 'applied' }));
-        if (sessionId && router.canGoBack()) {
+        if (openAfter && targetSessionId) {
+          openLogger(targetSessionId, true);
+          return;
+        }
+        if (loggerSessionId && router.canGoBack()) {
           router.back();
           return;
         }
