@@ -126,7 +126,15 @@ export async function disconnectAppleBeforeDelete(): Promise<AppleDisconnectResu
       body: { authorizationCode: code },
     });
     if (error || !(data as { ok?: boolean } | null)?.ok) {
-      if (__DEV__) console.warn('[revoke-apple]', error?.message ?? (data as { reason?: string } | null)?.reason);
+      if (__DEV__) {
+        // A non-2xx reply puts the function's JSON on error.context; show which step failed.
+        let detail: unknown = data;
+        const context = (error as { context?: Response } | null)?.context;
+        if (context && typeof context.json === 'function') {
+          detail = await context.json().catch(() => context.status);
+        }
+        console.warn('[revoke-apple]', error?.message ?? 'not ok', JSON.stringify(detail));
+      }
       return { status: 'error' };
     }
     return { status: 'ok' };

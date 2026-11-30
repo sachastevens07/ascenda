@@ -25,7 +25,9 @@ const cors = {
 
 type Reason = 'unauthorized' | 'bad_request' | 'not_configured' | 'apple_rejected' | 'failed';
 
-function json(body: { ok: true } | { ok: false; reason: Reason }, status = 200): Response {
+type Fail = { ok: false; reason: Reason; step?: 'config' | 'key' | 'token' | 'revoke'; apple_error?: string; http?: number };
+
+function json(body: { ok: true } | Fail, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
@@ -108,10 +110,31 @@ Deno.serve(async (req) => {
   const keyId = Deno.env.get('APPLE_KEY_ID');
   const p8 = Deno.env.get('APPLE_PRIVATE_KEY');
   const clientId = Deno.env.get('APPLE_CLIENT_ID') || 'app.evoluma';
-  if (!teamId || !keyId || !p8) return json({ ok: false, reason: 'not_configured' }, 500);
+  if (!teamId || !keyId || !p8) {
+    console.log('revoke-apple: missing secrets', { teamId: Boolean(teamId), keyId: Boolean(keyId), p8: Boolean(p8) });
+    return json({ ok: false, reason: 'not_configured', step: 'config' }, 500);
+  }
+
+  let secret: string;
+  try {
+    secret = await clientSecret(teamId.trim(), keyId.trim(), p8, clientId.trim());
+  } catch (error) {
+    // The .p8 couldn't be read: usually a partial paste or the wrong file.
+    console.log('revoke-apple: key could not be read', (error as Error).name);
+    return json({ ok: false, reason: 'not_configured', step: 'key' }, 500);
+  }
+
+  // Apple's error bodies are a short code such as {"error":"invalid_client"}; nothing about her.
+  const appleError = async (res: Response): Promise<string> => {
+    try {
+      const body = (await res.json()) as { error?: unknown };
+      return typeof body.error === 'string' ? body.error.slice(0, 60) : 'unknown';
+    } catch {
+      return 'unknown';
+    }
+  };
 
   try {
-    const secret = await clientSecret(teamId, keyId, p8, clientId);
 
     // 1. Swap the one-time code for her refresh token.
     const tokenRes = await postForm('/auth/token', {
@@ -120,11 +143,15 @@ Deno.serve(async (req) => {
       code,
       grant_type: 'authorization_code',
     });
-    if (!tokenRes.ok) return json({ ok: false, reason: 'apple_rejected' }, 502);
+    if (!tokenRes.ok) {
+      const code = await appleError(tokenRes);
+      console.log('revoke-apple: token exchange refused', tokenRes.status, code);
+      return json({ ok: false, reason: 'apple_rejected', step: 'token', apple_error: code, http: tokenRes.status }, 502);
+    }
     const tokens = (await tokenRes.json()) as { refresh_token?: string; access_token?: string };
     const token = tokens.refresh_token ?? tokens.access_token;
     const hint = tokens.refresh_token ? 'refresh_token' : 'access_token';
-    if (!token) return json({ ok: false, reason: 'apple_rejected' }, 502);
+    if (!token) return json({ ok: false, reason: 'apple_rejected', step: 'token', apple_error: 'no_token' }, 502);
 
     // 2. Revoke it. Apple answers 200 with an empty body on success.
     const revokeRes = await postForm('/auth/revoke', {
@@ -133,9 +160,14 @@ Deno.serve(async (req) => {
       token,
       token_type_hint: hint,
     });
-    if (!revokeRes.ok) return json({ ok: false, reason: 'apple_rejected' }, 502);
+    if (!revokeRes.ok) {
+      const code = await appleError(revokeRes);
+      console.log('revoke-apple: revoke refused', revokeRes.status, code);
+      return json({ ok: false, reason: 'apple_rejected', step: 'revoke', apple_error: code, http: revokeRes.status }, 502);
+    }
     return json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.log('revoke-apple: request to Apple failed', (error as Error).name);
     return json({ ok: false, reason: 'failed' }, 500);
   }
 });
