@@ -1,6 +1,6 @@
 {
   "_notes": [
-    "App Store screenshots, 6.9-inch iPhone (1320 x 2868). Built by: node scripts/build-screenshots.mjs",
+    "App Store screenshots: large (1320 x 2868) and medium Dynamic Island (1206 x 2622, the required slot). Built by: node scripts/build-screenshots.mjs",
     "Raw iPhone screenshots go in store-assets/raw/ (light theme, straight from the phone; full size is sharpest). The Dynamic Island is drawn on by the script.",
     "type cover: one full-bleed photo from store-assets/photos/ (the app's own generated cast, never presented as a real user), fading into the headline. Keep the app icon on it; Apple wants screenshots to show the app.",
     "Words between asterisks show in coral italic. Captions are 2 to 6 words and use search words; Apple appears to read them for search.",

@@ -1,4 +1,5 @@
-// Builds App Store screenshots (6.9-inch iPhone, 1320 x 2868) from raw iPhone screenshots.
+// Builds App Store screenshots from raw iPhone screenshots: large Dynamic Island (1320 x 2868) in
+// store-assets/out/ and medium Dynamic Island (1206 x 2622, the slot Apple requires) in store-assets/out/medium/.
 //   node scripts/build-screenshots.mjs           all shots
 //   node scripts/build-screenshots.mjs 1 2       only shots 1 and 2
 // Input: store-assets/screenshots.json and store-assets/raw/. Output: store-assets/out/.
@@ -11,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'store-assets/screenshots.json'), 'utf8'));
 const out = join(root, 'store-assets/out');
-mkdirSync(out, { recursive: true });
+const medium = join(out, 'medium');
+mkdirSync(medium, { recursive: true });
 
 let chromium;
 try {
@@ -147,6 +149,17 @@ for (const [i, shot] of cfg.shots.entries()) {
   await page.evaluate(() => document.fonts.ready);
   const file = join(out, `${String(i + 1).padStart(2, '0')}.png`);
   await page.screenshot({ path: file, clip: { x: 0, y: 0, width: W, height: H } });
+  // Apple's required slot is "iPhone with Dynamic Island (medium display)": 1206 x 2622.
+  // Same page scaled down (0.9142), trimmed to the exact width.
+  const scale = 2622 / H;
+  await page.setViewportSize({ width: Math.ceil(W * scale), height: 2622 });
+  await page.evaluate((s) => { document.documentElement.style.zoom = String(s); }, scale);
+  await page.screenshot({
+    path: join(medium, `${String(i + 1).padStart(2, '0')}.png`),
+    clip: { x: Math.floor((Math.ceil(W * scale) - 1206) / 2), y: 0, width: 1206, height: 2622 },
+  });
+  await page.evaluate(() => { document.documentElement.style.zoom = '1'; });
+  await page.setViewportSize({ width: W, height: H });
   const missing = shot.raw && !existsSync(join(root, 'store-assets/raw', shot.raw));
   console.log(`${file}${missing ? `  (placeholder: add store-assets/raw/${shot.raw})` : ''}`);
 }
