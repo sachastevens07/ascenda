@@ -12,7 +12,7 @@ used_tables(tbl, file) as (values
   ('custom_workout_exercises','custom_workouts.sql'), ('planned_sessions','planned_sessions.sql'),
   ('milestones','activity.sql'), ('progress_photos','activity.sql'), ('images','images_manifest.sql'),
   ('confidence_history','level_up.sql'), ('level_challenges','level_up.sql'),
-  ('routine_paths','paths.sql'), ('checkpoint_results','paths.sql'), ('challenge_participants','challenges_h8.sql'),
+  ('routine_paths','launch_fixes_dec1.sql'), ('checkpoint_results','launch_fixes_dec1.sql'), ('challenge_participants','challenges_h8.sql'),
   ('user_achievements','achievements_h6.sql'), ('quotes','quotes_n7.sql'), ('learn_articles','learn_n6.sql'),
   ('learn_links','learn_n6.sql'), ('article_reads','learn_n6.sql'), ('blocks','blocks.sql'),
   ('block_targets','blocks.sql'), ('exercise_notes','exercise_notes_x4.sql'),
@@ -86,7 +86,7 @@ problems(area, item, problem, fix) as (
       where conname = 'profiles_age_band_check' and pg_get_constraintdef(oid) like '%16_17%')
 
   union all
-  select 'Removed', 'cycle notes', 'old cycle columns still there', 'Paste supabase/remove_cycle_notes.sql'
+  select 'Removed', 'cycle notes', 'old cycle columns still there', 'Paste supabase/launch_fixes_dec1.sql'
   where exists (
     select 1 from information_schema.columns
     where table_schema = 'public'
@@ -94,7 +94,7 @@ problems(area, item, problem, fix) as (
         or (table_name = 'profiles' and column_name in ('cycle_tracking_enabled', 'cycle_consent_at'))))
 
   union all
-  select 'Removed', 'machine_scan_misses', 'old table still there', 'Paste supabase/ai7_drop_scan.sql'
+  select 'Removed', 'machine_scan_misses', 'old table still there', 'Paste supabase/launch_fixes_dec1.sql'
   where to_regclass('public.machine_scan_misses') is not null
 
   union all

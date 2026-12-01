@@ -1,4 +1,5 @@
 -- v2.1 S9: programme paths, checkpoint weeks, challenges.
+-- Do not paste as it is: it would re-add old November challenges and an old path. Use launch_fixes_dec1.sql.
 -- Run after supabase/routines.sql (stretches.sql is optional; this file also adds is_checkpoint).
 -- Paste the whole file into Supabase > SQL Editor and click Run.
 -- Safe to run again: it never deletes sessions, sets, or enrolments.
