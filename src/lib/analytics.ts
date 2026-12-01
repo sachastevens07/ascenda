@@ -19,6 +19,8 @@ export const ANALYTICS_EVENTS = [
   'onboarding_committed',
   'account_saved',
   'social_sign_in',
+  'password_reset_requested',
+  'password_reset_completed',
   'getting_started_item_done',
   'getting_started_completed',
   'getting_started_dismissed',

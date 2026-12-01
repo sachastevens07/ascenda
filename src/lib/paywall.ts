@@ -108,6 +108,8 @@ const UNLOCKED_WITHOUT_SUB = new Set([
   '/sign-in',
   '/check-inbox',
   '/auth',
+  '/auth/callback',
+  '/auth/reset',
   '/refer',
 ]);
 

@@ -45,6 +45,19 @@ export function authRedirectUrl(): string {
   return Linking.createURL('auth/callback');
 }
 
+/** Where the reset-password email sends her: src/app/auth/reset.tsx. */
+export function passwordResetRedirectUrl(): string {
+  return Linking.createURL('auth/reset');
+}
+
+/** Sends the reset email. Says nothing about whether the account exists (the screen copy doesn't either). */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: passwordResetRedirectUrl(),
+  });
+  if (error) throw error;
+}
+
 export function isAuthCallbackUrl(url: string): boolean {
   const params = paramsFromUrl(url);
   return Boolean(

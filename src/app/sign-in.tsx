@@ -24,7 +24,7 @@ import { signInWithApple, type AppleResult } from '@/lib/appleAuth';
 import { checkPassword, IOS_PASSWORD_RULES, passwordCopy, passwordError } from '@/lib/passwordRules';
 import { signInWithGoogle } from '@/lib/googleAuth';
 import { track } from '@/lib/analytics';
-import { authRedirectUrl, isEmailNotConfirmed } from '@/lib/emailAuth';
+import { authRedirectUrl, isEmailNotConfirmed, sendPasswordReset } from '@/lib/emailAuth';
 import { supabase } from '@/lib/supabase';
 
 type Mode = 'welcome' | 'sign-in' | 'sign-up';
@@ -99,6 +99,32 @@ export default function SignInScreen() {
     }
 
     setIsSubmitting(false);
+  }
+
+  /** Emails a reset link. The message never says whether an account exists for that email. */
+  async function handleForgotPassword() {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setMessage({ kind: 'error', text: 'Type your email above, then tap Forgot password.' });
+      return;
+    }
+    setIsSubmitting(true);
+    setMessage(null);
+    try {
+      await sendPasswordReset(trimmedEmail);
+      track('password_reset_requested', {});
+      setMessage({
+        kind: 'info',
+        text: `If there's an Evoluma account for ${trimmedEmail}, we've sent a link to reset your password. Open it on this phone. If you signed up with Apple or Google, use that button instead.`,
+      });
+    } catch (error) {
+      const text = error instanceof Error && /rate|seconds|too many/i.test(error.message)
+        ? 'Please wait a minute before asking for another email.'
+        : "We couldn't send the email just now. Please try again.";
+      setMessage({ kind: 'error', text });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   /** Log in (or create an account) with Apple or Google. The layout routes her on once the session exists. */
@@ -282,7 +308,18 @@ export default function SignInScreen() {
             onSubmitEditing={handleSubmit}
             editable={!isSubmitting}
           />
-          {isSignUp ? <PasswordChecklist password={password} email={email} /> : null}
+          {isSignUp ? (
+            <PasswordChecklist password={password} email={email} />
+          ) : (
+            <Pressable
+              onPress={() => void handleForgotPassword()}
+              disabled={isSubmitting}
+              style={styles.forgot}
+              accessibilityRole="button"
+              hitSlop={8}>
+              <AppText variant="bodySm" style={styles.forgotText}>Forgot password?</AppText>
+            </Pressable>
+          )}
         </View>
 
         {message && (
@@ -333,6 +370,13 @@ const styles = StyleSheet.create({
   },
   field: {
     marginBottom: 20,
+  },
+  forgot: {
+    alignSelf: 'flex-end',
+    marginTop: 10,
+  },
+  forgotText: {
+    color: colours.accent,
   },
   label: {
     color: colours.text,

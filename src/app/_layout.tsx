@@ -167,7 +167,9 @@ function RootNavigator() {
   const pathname = usePathname();
   const isOnboarded =
     getQuizAnswers(profile.profile) !== null && !!profile.profile?.age_confirmed_at;
-  const needsDisclaimerGate = isOnboarded && needsDisclaimerAcceptance(profile.profile);
+  // Mid password reset (from the email link): never interrupt it with a gate or the paywall.
+  const resettingPassword = pathname === '/auth/reset';
+  const needsDisclaimerGate = !resettingPassword && isOnboarded && needsDisclaimerAcceptance(profile.profile);
 
   // Browse mode (25 November 2026): without a subscription she can look around the main tabs,
   // but opening any content (a routine, session, exercise, article, recipe, Coach...) swaps
@@ -178,6 +180,7 @@ function RootNavigator() {
     !needsDisclaimerGate &&
     !subscription.isLoading &&
     !subscription.isPro &&
+    !resettingPassword &&
     !isUnlockedWithoutSubscription(pathname);
   // 28 November 2026: the locked screen is covered (see the cover below) so its content never
   // flashes, then taken off the stack, and the paywall opens over the screen she came from.
@@ -225,6 +228,7 @@ function RootNavigator() {
   if (
     session &&
     !isOnboarded &&
+    !resettingPassword &&
     pathname !== '/onboarding' &&
     pathname !== '/paywall' &&
     !LEGAL_PATHS.has(pathname) &&
