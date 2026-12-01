@@ -2,17 +2,48 @@
   "_notes": [
     "App Store screenshots, 6.9-inch iPhone (1320 x 2868). Built by: node scripts/build-screenshots.mjs",
     "Raw iPhone screenshots go in store-assets/raw/ (light theme, straight from the phone; full size is sharpest). The Dynamic Island is drawn on by the script.",
-    "type cover: a grid of photos from store-assets/photos/ (the app's own generated cast, never real-user claims). Apple wants screenshots to show the app, so keep the cover to one and keep the app icon on it.",
+    "type cover: one full-bleed photo from store-assets/photos/ (the app's own generated cast, never presented as a real user), fading into the headline. Keep the app icon on it; Apple wants screenshots to show the app.",
     "Words between asterisks show in coral italic. Captions are 2 to 6 words and use search words; Apple appears to read them for search.",
     "Never add ratings, user counts, percentages of users or awards until they are real (DMCC Act)."
   ],
   "shots": [
-    { "type": "cover", "caption": "Feel at home *in the gym*", "sub": "Gym workouts and strength plans for women", "photos": ["walk.jpg", "barbell.jpg", "rower.jpg", "legpress.jpg"] },
-    { "raw": "home.png", "caption": "Your gym plan, *made for you*", "sub": "Today's session, ready when you are" },
-    { "raw": "logger.png", "caption": "Log your workout *in seconds*", "sub": "Sets, reps and a rest timer in one place" },
-    { "raw": "routine.png", "caption": "Strength plans *for beginners*", "sub": "Start with dumbbells, finish on the barbell" },
-    { "raw": "coach.png", "caption": "Machine taken? *Ask Coach*", "sub": "It reworks today's session for you", "theme": "brand" },
-    { "raw": "train.png", "caption": "Plans for *every goal*", "sub": "Glutes, upper body, full body and more" }
+    {
+      "type": "cover",
+      "caption": "Feel at home *in the gym*",
+      "sub": "Gym workouts and strength plans for women",
+      "photo": "smile.jpg",
+      "focus": "24% 100%",
+      "chips": [
+        "Plans made for you",
+        "Machine guides",
+        "Workout tracker"
+      ]
+    },
+    {
+      "raw": "home.png",
+      "caption": "Your gym plan, *made for you*",
+      "sub": "Today's session, ready when you are"
+    },
+    {
+      "raw": "logger.png",
+      "caption": "Log your workout *in seconds*",
+      "sub": "Sets, reps and a rest timer in one place"
+    },
+    {
+      "raw": "routine.png",
+      "caption": "Strength plans *for beginners*",
+      "sub": "Start with dumbbells, finish on the barbell"
+    },
+    {
+      "raw": "coach.png",
+      "caption": "Machine taken? *Ask Coach*",
+      "sub": "It reworks today's session for you"
+    },
+    {
+      "raw": "train.png",
+      "caption": "Plans for *every goal*",
+      "sub": "Glutes, upper body, full body and more"
+    }
   ],
   "waiting_for": [
     "guide.png: an exercise screen (for example Leg press) with the demo, If it's taken and setup steps. Caption: A guide for every *gym machine*",

@@ -38,11 +38,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const caption = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 function cover(shot) {
-  const photos = (shot.photos ?? []).map((f) => dataUrl(join(root, 'store-assets/photos', f), imageType(f)));
+  const photo = dataUrl(join(root, 'store-assets/photos', shot.photo), imageType(shot.photo));
   const icon = dataUrl(join(root, 'website/images/app-icon.png'), 'image/png');
-  const tiles = photos
-    .map((src, i) => `<div class="tile t${i}"><img src="${src}"></div>`)
-    .join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Fraunces;src:url(${font('Fraunces_600SemiBold.woff2')});font-weight:600}
 @font-face{font-family:Fraunces;src:url(${font('Fraunces_600SemiBold_Italic.woff2')});font-weight:600;font-style:italic}
@@ -51,8 +48,9 @@ function cover(shot) {
 *{box-sizing:border-box;margin:0}
 html,body{width:${W}px;height:${H}px;overflow:hidden}
 body{background:#F6F1EA;position:relative;font-family:Manrope}
-.glow{position:absolute;width:1700px;height:1700px;border-radius:50%;left:-190px;top:1000px;
-  background:radial-gradient(circle,rgba(232,213,223,.95) 0%,rgba(0,0,0,0) 62%)}
+.photo{position:absolute;left:0;right:0;bottom:0;height:1500px;border-radius:96px 96px 0 0;box-shadow:0 -30px 80px rgba(44,24,16,.12);background:url(${photo}) ${shot.focus ?? 'center'} / cover no-repeat}
+.chips{position:absolute;top:960px;left:60px;right:60px;display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.chips span{padding:22px 38px;border-radius:999px;background:#FFFCF8;border:2px solid #E8DFD4;color:#5C3A4E;font:700 42px Manrope}
 .brand{position:absolute;top:150px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:26px}
 .brand img{width:120px;height:120px;border-radius:28px;box-shadow:0 14px 34px rgba(92,58,78,.25)}
 .brand span{font-family:Fraunces;font-weight:600;font-size:84px;color:#5C3A4E;letter-spacing:-1px}
@@ -60,16 +58,11 @@ body{background:#F6F1EA;position:relative;font-family:Manrope}
 h1{text-wrap:balance;font-family:Fraunces;font-weight:600;font-size:150px;line-height:1.02;letter-spacing:-2.5px;color:#2C1810}
 h1 em{font-style:italic;color:#E07A5F}
 p{text-wrap:balance;margin-top:40px;font-size:56px;line-height:1.3;font-weight:500;color:#7A6A60}
-.grid{position:absolute;left:70px;right:70px;top:1010px;bottom:130px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:44px}
-.tile{border-radius:64px;overflow:hidden;box-shadow:0 40px 90px rgba(44,24,16,.18);background:#E8DFD4}
-.tile img{width:100%;height:100%;object-fit:cover}
-.t0 img{object-position:55% 40%}.t1 img{object-position:50% 35%}.t2 img{object-position:45% 40%}.t3 img{object-position:60% 45%}
-.t0{transform:translateY(16px)}.t3{transform:translateY(-16px)}
 </style></head><body>
-<div class="glow"></div>
+<div class="photo"></div>
 <div class="brand"><img src="${icon}"><span>Evoluma</span></div>
 <div class="text"><h1>${caption(shot.caption)}</h1><p>${esc(shot.sub)}</p></div>
-<div class="grid">${tiles}</div>
+<div class="chips">${(shot.chips ?? []).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
 </body></html>`;
 }
 
