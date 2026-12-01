@@ -2099,7 +2099,7 @@ export default function SessionScreen() {
             {
               backgroundColor: colours.ink,
               borderRadius: radius.full,
-              marginBottom: restEndsAt !== null ? 8 : Math.max(insets.bottom, 12),
+              marginBottom: 8,
             },
           ]}
           accessibilityRole="button"
@@ -2113,21 +2113,6 @@ export default function SessionScreen() {
         </Pressable>
       ) : null}
 
-      {restEndsAt === null ? (
-        <View
-          style={[
-            styles.finishBar,
-            { backgroundColor: colours.bg, borderTopColor: colours.border, paddingBottom: Math.max(insets.bottom, 12) },
-          ]}>
-          <PrimaryButton
-            label={loggerCopy.finish}
-            onPress={confirmFinish}
-            loading={isFinishing}
-            disabled={isFinishing || doneSets === 0}
-          />
-        </View>
-      ) : null}
-
       {restEndsAt !== null ? (
         <RestTimerBar
           label={formatClock(restRemaining)}
@@ -2139,6 +2124,20 @@ export default function SessionScreen() {
           onSkip={stopRest}
         />
       ) : null}
+
+      {/* Finish stays on screen during rest too, so it's there straight after the last set. */}
+      <View
+        style={[
+          styles.finishBar,
+          { backgroundColor: colours.bg, borderTopColor: colours.border, paddingBottom: Math.max(insets.bottom, 12) },
+        ]}>
+        <PrimaryButton
+          label={loggerCopy.finish}
+          onPress={confirmFinish}
+          loading={isFinishing}
+          disabled={isFinishing || doneSets === 0}
+        />
+      </View>
 
       {playingBlock ? (
         <HoldPlayer
