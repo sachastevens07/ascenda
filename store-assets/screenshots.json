@@ -1,0 +1,19 @@
+{
+  "_notes": [
+    "App Store screenshots, 6.9-inch iPhone (1320 x 2868). Built by: node scripts/build-screenshots.mjs",
+    "Put each raw iPhone screenshot in store-assets/raw/ with the file name below (PNG or JPG, straight from the phone, light theme). Missing ones show a grey placeholder.",
+    "Words between asterisks show in coral italic. Keep captions to 2 to 6 words; they are read in search results and appear to count for search. Mirrors the storyboard in content/app-store/listing.md."
+  ],
+  "shots": [
+    { "raw": "01-plan.png", "caption": "Your gym plan, *made for you*", "sub": "Answer a few questions. Get a plan that fits your week.", "theme": "brand" },
+    { "raw": "02-guide.png", "caption": "A guide for every *gym machine*", "sub": "Where it is, how to set it up, what to do if it's taken" },
+    { "raw": "03-logger.png", "caption": "Log your workout *in seconds*", "sub": "Last time's weights are filled in for you" },
+    { "raw": "04-progress.png", "caption": "Watch your *strength grow*", "sub": "Personal bests and start vs now" },
+    { "raw": "05-planner.png", "caption": "Your week, *planned*", "sub": "Know what's next, every day" },
+    { "raw": "06-coach.png", "caption": "Machine taken? *Ask Coach*", "sub": "It reworks today's session in seconds", "theme": "brand" },
+    { "raw": "07-routines.png", "caption": "Strength plans for *every goal*", "sub": "From your first week to your first barbell" },
+    { "raw": "08-awards.png", "caption": "Celebrate *every first*", "sub": "First machine, first PB, first full week" },
+    { "raw": "09-cardio.png", "caption": "Cardio, *step by step*", "sub": "Settings to aim for on every machine" },
+    { "raw": "10-food.png", "caption": "Food that *fuels your training*", "sub": "Recipes for training days, no calorie counting" }
+  ]
+}
