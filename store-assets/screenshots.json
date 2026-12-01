@@ -10,14 +10,9 @@
     {
       "type": "cover",
       "caption": "Feel at home *in the gym*",
-      "sub": "Gym workouts and strength plans for women",
-      "photo": "smile.jpg",
-      "focus": "24% 100%",
-      "chips": [
-        "Plans made for you",
-        "Machine guides",
-        "Workout tracker"
-      ]
+      "cutout": "cutout-dumbbells.png",
+      "closing": "Gym workouts and strength plans *for women*",
+      "cutout_height": 2120
     },
     {
       "raw": "home.png",

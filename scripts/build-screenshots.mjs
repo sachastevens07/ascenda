@@ -66,7 +66,45 @@ p{text-wrap:balance;margin-top:40px;font-size:56px;line-height:1.3;font-weight:5
 </body></html>`;
 }
 
+/** Cover in the style of the big fitness apps: headline, a cut-out photo over a brand swoosh, a closing line. */
+function cutoutCover(shot) {
+  const person = dataUrl(join(root, 'store-assets/photos', shot.cutout), 'image/png');
+  const icon = dataUrl(join(root, 'website/images/app-icon.png'), 'image/png');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fraunces;src:url(${font('Fraunces_600SemiBold.woff2')});font-weight:600}
+@font-face{font-family:Fraunces;src:url(${font('Fraunces_600SemiBold_Italic.woff2')});font-weight:600;font-style:italic}
+@font-face{font-family:Manrope;src:url(${font('Manrope_500Medium.woff2')});font-weight:500}
+@font-face{font-family:Manrope;src:url(${font('Manrope_700Bold.woff2')});font-weight:700}
+*{box-sizing:border-box;margin:0}
+html,body{width:${W}px;height:${H}px;overflow:hidden}
+body{background:#F6F1EA;position:relative;font-family:Manrope}
+svg.swoosh{position:absolute;left:0;top:0;width:${W}px;height:${H}px}
+.brand{position:absolute;top:150px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.brand img{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 30px rgba(92,58,78,.25)}
+.brand span{font-family:Fraunces;font-weight:600;font-size:72px;color:#5C3A4E;letter-spacing:-1px}
+h1{position:absolute;left:70px;right:70px;top:320px;text-align:center;text-wrap:balance;font-family:Fraunces;font-weight:600;font-size:156px;line-height:1.0;letter-spacing:-3px;color:#2C1810}
+h1 em{font-style:italic;color:#E07A5F}
+.person{position:absolute;left:50%;bottom:0;transform:translateX(-46%);height:${shot.cutout_height ?? 1980}px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(rgba(246,241,234,0),rgba(246,241,234,.97) 50%,#F6F1EA 66%)}
+.closing{position:absolute;left:80px;right:80px;bottom:190px;text-align:center;text-wrap:balance;font-family:Manrope;font-weight:700;font-size:66px;line-height:1.22;color:#2C1810}
+.closing em{font-style:normal;color:#5C3A4E}
+</style></head><body>
+<svg class="swoosh" viewBox="0 0 ${W} ${H}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#E3C3D4"/><stop offset=".5" stop-color="#E58E77"/><stop offset="1" stop-color="#D9B3C7"/>
+  </linearGradient></defs>
+  <path d="M -160 1040 C 260 1120, 520 1620, 780 1880 S 1260 2230, 1520 2080" fill="none" stroke="url(#g)" stroke-width="330" stroke-linecap="round" opacity=".9"/>
+</svg>
+<div class="brand"><img src="${icon}"><span>Evoluma</span></div>
+<h1>${caption(shot.caption)}</h1>
+<img class="person" src="${person}">
+<div class="fade"></div>
+<div class="closing">${caption(shot.closing ?? '').replace(/<em>/g, '<em>')}</div>
+</body></html>`;
+}
+
 function html(shot) {
+  if (shot.type === 'cover' && shot.cutout) return cutoutCover(shot);
   if (shot.type === 'cover') return cover(shot);
   const brand = shot.theme === 'brand';
   const raw = join(root, 'store-assets/raw', shot.raw);
