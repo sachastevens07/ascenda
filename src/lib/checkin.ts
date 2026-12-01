@@ -173,6 +173,16 @@ export const JOINT_FRIENDLY_RULES: JointFriendlyAdjustment = {
   swapFamilies: asArray(joints.swap_families).map(text).filter(Boolean),
 };
 
+const ROLE_IDS = ['main', 'secondary', 'accessory', 'core', 'finisher'] as const;
+type DropRole = (typeof ROLE_IDS)[number];
+const lighterDropRoles = asArray(asRecord(adjustments.lighter).drop_set_roles)
+  .map(text)
+  .filter((role): role is DropRole => (ROLE_IDS as readonly string[]).includes(role));
+
+/** Roles that lose one set on a lighter day (content/checkin/checkin.json, adjustments.lighter). */
+export const LIGHTER_DROP_SET_ROLES: readonly DropRole[] =
+  lighterDropRoles.length > 0 ? lighterDropRoles : ['main', 'secondary', 'accessory'];
+
 export function adjustmentMarksLighter(adjustment: CheckinAdjustmentId): boolean {
   if (adjustment === 'none' || adjustment === 'push') return false;
   const row = asRecord(adjustments[adjustment]);

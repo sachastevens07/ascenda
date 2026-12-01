@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { LIGHTER_DROP_SET_ROLES } from '@/lib/checkin';
 import { loggerCopy } from '@/lib/copy';
 import { customWorkoutToDay, fetchCustomWorkout } from '@/lib/customWorkouts';
 import type { EquipmentAccess } from '@/lib/profile';
@@ -236,7 +237,7 @@ function slotRole(slot: SessionPlanSlot, count: number): ExerciseRole {
 }
 
 function dropsSetForCheckin(role: ExerciseRole): boolean {
-  return role === 'secondary' || role === 'accessory';
+  return (LIGHTER_DROP_SET_ROLES as readonly string[]).includes(role);
 }
 
 /** One fewer set (minimum 1) and a 10% lower suggested load. H2 drops every slot; check-in follows roles. */

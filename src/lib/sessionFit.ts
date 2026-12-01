@@ -3,10 +3,16 @@
  *
  * Routine days are written for the routine's own length and run anywhere from 35 to 55
  * minutes, so someone who picked 45 minutes could get a 35-minute day. Each day is now
- * adjusted on her phone: a short day gets an extra set or two on its main and secondary
- * lifts, a long day loses its extras first (accessory sets, then core, then accessories).
- * Exercises are never added and the main lift always stays. A lighter week is never made
- * longer. The time formula matches the content's own estimates on 82% of days.
+ * adjusted on her phone: a short day gets at most one extra set per exercise, secondary
+ * and accessory lifts first, a long day loses its extras first (accessory sets, then core,
+ * then accessories). Exercises are never added and the main lift always stays. A lighter
+ * week is never made longer. The time formula matches the content's own estimates on 82%
+ * of days.
+ *
+ * 1 December 2026: a beginner who picked 60 minutes got 5 sets of goblet squat in her first
+ * session (3 written plus 2 added). Now: one extra set at most, main lifts last and capped
+ * at 4, and beginners' main lifts are never topped up. A short session is better than a
+ * pile of extra sets on her first lift.
  */
 import type { ExerciseRole } from '@/lib/routineStandard';
 
@@ -17,8 +23,8 @@ const SETUP_MINUTES = 5;
 /** Within this many minutes of her target counts as a fit. */
 const SLACK = 3;
 /** Never more than this many extra sets on one exercise. */
-const MAX_EXTRA_SETS = 2;
-const MAX_SETS: Partial<Record<ExerciseRole, number>> = { main: 5, secondary: 4, accessory: 4, core: 3 };
+const MAX_EXTRA_SETS = 1;
+const MAX_SETS: Partial<Record<ExerciseRole, number>> = { main: 4, secondary: 4, accessory: 4, core: 3 };
 
 type FitExercise = { sets: number; rest_seconds: number; role: ExerciseRole | null };
 
@@ -46,7 +52,7 @@ export function estimateDayMinutes(exercises: FitExercise[]): number {
 export function fitDayToMinutes<T extends FitExercise>(
   exercises: T[],
   target: number | null,
-  options: { lighterWeek?: boolean } = {}
+  options: { lighterWeek?: boolean; beginner?: boolean } = {}
 ): { exercises: T[]; minutes: number } {
   if (!target || exercises.length === 0) return { exercises, minutes: estimateDayMinutes(exercises) };
   let rows = exercises.map((item) => ({ ...item }));
@@ -54,7 +60,7 @@ export function fitDayToMinutes<T extends FitExercise>(
 
   // Too short: add sets, main lifts first, then secondary, then accessories, one at a time.
   if (!options.lighterWeek && rawMinutes(rows) < target - SLACK) {
-    const order: ExerciseRole[] = ['main', 'secondary', 'accessory'];
+    const order: ExerciseRole[] = options.beginner ? ['secondary', 'accessory'] : ['secondary', 'accessory', 'main'];
     let added = true;
     while (added && rawMinutes(rows) < target - SLACK) {
       added = false;

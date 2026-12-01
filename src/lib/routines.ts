@@ -556,12 +556,14 @@ function toDay(
     strength
       ? exercises.map((item) => withExerciseCoaching(item, exercises.length, difficulty))
       : exercises;
-  // Fit the day to the session length she chose (sessionFit.ts): an extra set or two on a
-  // short day, extras trimmed on a long one. Never longer in a lighter week.
+  // Fit the day to the session length she chose (sessionFit.ts): at most one extra set per
+  // exercise on a short day (never on a beginner's main lift), extras trimmed on a long one.
+  // Never longer in a lighter week.
   const fitted =
     strength && getPreferredSessionMinutes()
       ? fitDayToMinutes(coachedRaw, getPreferredSessionMinutes(), {
           lighterWeek: Boolean(overlay?.lighter_weeks.includes(weekNumber)),
+          beginner: difficulty === 'beginner',
         })
       : null;
   const coached = rotateCoreForWeek(fitted ? fitted.exercises : coachedRaw, strength ? weekNumber : 1);

@@ -119,11 +119,13 @@
     "lighter": {
       "marks_lighter": true,
       "drop_set_roles": [
+        "main",
         "secondary",
         "accessory"
       ],
       "scale_weights": true,
-      "cardio": "gentle"
+      "cardio": "gentle",
+      "_note": "One set fewer on each listed role (never below 1) and about 10% lighter. Main was added on 1 December 2026: a lighter day that kept every main-lift set didn't feel lighter."
     },
     "comfort": {
       "marks_lighter": true,
