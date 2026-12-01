@@ -661,13 +661,20 @@ async function runTool(name: string, input: Json, state: TurnState): Promise<Jso
     const since = new Date();
     since.setUTCDate(since.getUTCDate() - weeks * 7);
     if (what === 'personal_bests') {
+      // There is no personal_bests table: work them out from her logged sets, with the app's rule
+      // (normal working sets only; heaviest weight, then most reps; assisted lifts: least assistance).
       const { data } = await state.admin
-        .from('personal_bests')
-        .select('exercise_id, weight_kg, reps, achieved_at')
-        .eq('user_id', state.userId)
-        .order('achieved_at', { ascending: false })
-        .limit(20);
-      return { personal_bests: data ?? [] };
+        .from('sets')
+        .select(
+          'exercise_id, weight_kg, reps, set_type, completed_at, exercise:exercises(name, weight_increase_kg), session:sessions!inner(user_id, completed_at)'
+        )
+        .eq('session.user_id', state.userId)
+        .not('session.completed_at', 'is', null)
+        .eq('completed', true)
+        .not('weight_kg', 'is', null)
+        .order('completed_at', { ascending: false })
+        .limit(3000);
+      return { personal_bests: personalBestsFromSets(data ?? []) };
     }
     if (what === 'checkpoints') {
       const { data } = await state.admin
@@ -689,6 +696,45 @@ async function runTool(name: string, input: Json, state: TurnState): Promise<Jso
     return { sessions: sessions ?? [] };
   }
   return { error: `Unknown tool ${name}` };
+}
+
+type PbRow = {
+  exercise_id: string;
+  weight_kg: number | string | null;
+  reps: number | null;
+  set_type: string | null;
+  completed_at: string | null;
+  exercise: { name?: string; weight_increase_kg?: number | string | null } | null;
+};
+
+function personalBestsFromSets(rows: unknown[]) {
+  const best = new Map<string, { exercise_id: string; name: string; weight_kg: number; reps: number; achieved_at: string | null; assisted: boolean }>();
+  for (const raw of rows as PbRow[]) {
+    if (raw.set_type && raw.set_type !== 'normal') continue;
+    const weight = Number(raw.weight_kg);
+    const reps = Number(raw.reps ?? 0);
+    if (!Number.isFinite(weight) || reps <= 0) continue;
+    const assisted = Number(raw.exercise?.weight_increase_kg ?? 0) < 0;
+    const current = best.get(raw.exercise_id);
+    const better =
+      !current ||
+      (assisted
+        ? weight < current.weight_kg || (weight === current.weight_kg && reps > current.reps)
+        : weight > current.weight_kg || (weight === current.weight_kg && reps > current.reps));
+    if (better) {
+      best.set(raw.exercise_id, {
+        exercise_id: raw.exercise_id,
+        name: raw.exercise?.name ?? raw.exercise_id,
+        weight_kg: weight,
+        reps,
+        achieved_at: raw.completed_at,
+        assisted,
+      });
+    }
+  }
+  return [...best.values()]
+    .sort((a, b) => (b.achieved_at ?? '').localeCompare(a.achieved_at ?? ''))
+    .slice(0, 20);
 }
 
 function titleFromMessage(message: string): string {
