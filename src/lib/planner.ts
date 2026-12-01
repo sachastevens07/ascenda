@@ -16,6 +16,7 @@ import { WEEKDAYS as WEEKDAY_KEYS, type Weekday } from '@/lib/onboardingAnswers'
 import {
   currentEnrolmentWeek,
   daysInWeek,
+  clearUpcomingRoutinePlans,
   fetchActiveEnrolment,
   fetchRoutine,
   sessionMinutesForDay,
@@ -1312,6 +1313,9 @@ export async function loadPlannerWeek(weekStart: Date = startOfWeekMonday(new Da
   const enrolment = await fetchActiveEnrolment();
   if (enrolment) {
     await ensureWeekFromRoutine(userId, monday, enrolment, prefs);
+  } else {
+    // No routine: leftovers from one ended before 1 December 2026 would show as "missed".
+    await clearUpcomingRoutinePlans(userId).catch(() => {});
   }
 
   const routine = enrolment ? await fetchRoutine(enrolment.routine_id).catch(() => null) : null;
@@ -1350,6 +1354,8 @@ export async function loadPlannerRange(from: Date, to: Date): Promise<PlannerRan
   const routine = enrolment ? await fetchRoutine(enrolment.routine_id).catch(() => null) : null;
   if (enrolment && routine) {
     await ensureRangeFromRoutine(userId, from, to, enrolment, routine, prefs);
+  } else if (!enrolment) {
+    await clearUpcomingRoutinePlans(userId).catch(() => {});
   }
 
   const lookups = await loadLookups(userId, from, to, enrolment, routine);

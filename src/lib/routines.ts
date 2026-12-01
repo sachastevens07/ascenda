@@ -1315,14 +1315,36 @@ function isMissingPlannerTable(error: { message?: string; code?: string }): bool
 }
 
 /** Drops upcoming routine days from the planner. Custom workouts and finished days stay. */
-async function clearUpcomingRoutinePlans(userId: string): Promise<void> {
-  const { error } = await supabase
+/**
+ * Clears the routine's sessions that haven't happened yet, from Monday of this week: strength days,
+ * and the routine's own cardio and recovery sessions (cardio_slug / stretch_slug rows are only ever
+ * written by the routine). Earlier this week matters too, or Home shows a session from the routine
+ * she just ended as "missed" (1 December 2026). Done and skipped sessions, rest days and custom
+ * workouts she added herself are kept.
+ */
+export async function clearUpcomingRoutinePlans(userId: string): Promise<void> {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const from = todayDate(monday);
+  const routineRows = 'routine_day_id.not.is.null,cardio_slug.not.is.null,stretch_slug.not.is.null';
+  let { error } = await supabase
     .from('planned_sessions')
     .delete()
     .eq('user_id', userId)
-    .gte('date', todayDate())
+    .gte('date', from)
     .eq('status', 'planned')
-    .not('routine_day_id', 'is', null);
+    .or(routineRows);
+  if (error && /cardio_slug|stretch_slug/i.test(`${error.message ?? ''} ${error.details ?? ''}`)) {
+    // Database without the complete-week columns (W5): only strength days exist.
+    ({ error } = await supabase
+      .from('planned_sessions')
+      .delete()
+      .eq('user_id', userId)
+      .gte('date', from)
+      .eq('status', 'planned')
+      .not('routine_day_id', 'is', null));
+  }
   if (error && !isMissingPlannerTable(error)) {
     throw new Error(error.message);
   }
