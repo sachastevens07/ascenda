@@ -16,8 +16,10 @@ import {
   contentDayFor,
   contentRoutine,
   contentSlotFor,
+  isReducedWeek,
   overlayCardTags,
   routineCardDays,
+  setsForWeek,
   type ContentSlot,
 } from '@/lib/contentRoutines';
 import { type Equipment, type Muscle, type Zone } from '@/lib/exercises';
@@ -483,7 +485,8 @@ function overlayExercises(
       ) ?? exercises[index];
     return {
       position: index + 1,
-      sets: slot.sets ?? existing?.sets ?? 3,
+      // The DB rows already carry week 1 and lighter-week sets; content sets are per phase, so apply them here.
+      sets: slot.sets != null ? setsForWeek(slot.sets, overlay, weekNumber) : (existing?.sets ?? 3),
       rep_min: slot.rep_min ?? existing?.rep_min ?? 8,
       rep_max: slot.rep_max ?? existing?.rep_max ?? 12,
       rest_seconds: restSecondsForSlot(slot, existing?.rest_seconds),
@@ -562,7 +565,7 @@ function toDay(
   const fitted =
     strength && getPreferredSessionMinutes()
       ? fitDayToMinutes(coachedRaw, getPreferredSessionMinutes(), {
-          lighterWeek: Boolean(overlay?.lighter_weeks.includes(weekNumber)),
+          lighterWeek: isReducedWeek(overlay, weekNumber),
           beginner: difficulty === 'beginner',
         })
       : null;

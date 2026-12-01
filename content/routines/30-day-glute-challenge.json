@@ -118,16 +118,16 @@
           "coach_note": "Hip thrusts first, while you're fresh. Chin tucked, ribs down, squeeze at the top.",
           "exercises": [
             {
-              "slug": "barbell-hip-thrust",
+              "slug": "dumbbell-hip-thrust",
               "role": "main",
               "sets": 3,
               "rep_min": 8,
               "rep_max": 12,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2.5,
-              "notes": ""
+              "load_increment_kg": 2,
+              "notes": "Rest the dumbbell on your hips and pause for a second at the top."
             },
             {
               "slug": "leg-press",
@@ -306,17 +306,16 @@
               "notes": ""
             },
             {
-              "slug": "cable-pull-through",
+              "slug": "barbell-hip-thrust",
               "role": "accessory",
-              "sets": 3,
-              "rep_min": 12,
-              "rep_max": 15,
-              "target_rir": 2,
+              "sets": 2,
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 3,
               "progression_rule": "reps",
               "rest_seconds": 75,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
+              "load_increment_kg": 2.5,
+              "notes": "New to you: start with just the bar and a pad. It leads from week 3."
             },
             {
               "slug": "cable-hip-abduction",
@@ -345,7 +344,7 @@
           ],
           "warmup_id": "warmup-lower-body",
           "cooldown_id": "cooldown-lower-body",
-          "estimated_minutes": 40,
+          "estimated_minutes": 35,
           "type": "strength",
           "blocks": [
             "warmup",

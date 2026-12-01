@@ -9,7 +9,7 @@ A strength-training app for women that feels lively, clear and encouraging. She 
 - routines tagged by the equipment they need ("Dumbbells and a bench", "Machines", "Free weights", "Barbell", "Full gym") plus level, days a week and goal;
 - "first time" guides for each exercise (where to find it, how to set it up, what to do if it's taken, quick swap);
 - "Gym unlocked" progress: how many pieces of equipment and exercises she's tried, with first-time badges;
-- a flagship routine, "Strong Foundations in 6 Weeks", that starts with just dumbbells and a bench and gradually adds machines and the first barbell lifts.
+- a flagship routine, "Strong Foundations in 6 Weeks", that starts on the machines (they guide the movement), adds dumbbells in weeks 3 to 4 and the first light Smith squat and barbell hip thrust in weeks 5 to 6 (order changed 1 December 2026 after tester feedback; it used to start with dumbbells).
 
 Target user: women aged 18–40 who lift or want to start, training 2–4 times a week. Women in perimenopause and menopause are welcome too and get light-touch support (see "Decided 17 November 2026"); the core positioning and marketing stay aimed at 18–40. Tone is calm, warm and empowering. Never shaming, never weight-loss pressure, no "bikini body" language.
 

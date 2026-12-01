@@ -299,7 +299,7 @@
           "label": "I felt watched or out of place",
           "icon": "eye-off-outline",
           "maps_to": "feel_watched",
-          "response": "a start with just dumbbells and a bench, in your own space"
+          "response": "a gentle start on the machines, with a guide for each one"
         },
         {
           "value": "too_busy",
@@ -650,7 +650,7 @@
         },
         {
           "if": "gym_experience in ['not_yet','just_started'] or gym_comfort <= 2",
-          "text": "Starting you with dumbbells and machines"
+          "text": "Starting you on the machines"
         },
         {
           "text": "Choosing your routine"

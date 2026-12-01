@@ -341,7 +341,8 @@ function progressionOf(value: unknown): string | null {
 
 function applySets(sets: number, week1: boolean, lighter: boolean): number {
   let next = sets;
-  if (week1) next = Math.max(2, next - 1);
+  // Same rule as setsForWeek in src/lib/contentRoutines.ts.
+  if (week1) next = Math.max(Math.min(2, sets), next - 1);
   if (lighter) next = Math.max(1, Math.floor(next * 0.65));
   return clamp(next, 1, 8);
 }
@@ -358,7 +359,13 @@ function durationOf(item: Json): number | null {
 function header(): string {
   return `-- Part 1 of 3. Content routines from /content (strength + stretch).
 -- Paste this file, then content_routines_2.sql, then content_routines_3.sql.
--- Safe to run again. Never deletes sessions, sets, enrolments, profiles
+-- WARNING (1 Dec 2026): this deletes and recreates every routine day, and
+-- sessions.routine_day_id is ON DELETE SET NULL. On a database with logged
+-- routine sessions, pasting this unlinks them from their days (the app then
+-- loses "next session" for anyone part-way through a routine). The app reads
+-- exercise lists, tags and descriptions from the bundled /content, so do NOT
+-- paste this just because routine content changed. Ask first.
+-- Never deletes sessions, sets, enrolments, profiles
 -- or the original 14 routine ids (gym-confidence-6 and friends).
 -- Adds the 15 strength plans and stretch sessions, with weeks and days.
 -- Exercise slots are in parts 2 and 3.
@@ -531,7 +538,8 @@ function main(): void {
     const featured = !UNFEATURED.has(slug) && equipment !== 'home';
     const who = asArray(routine.who_its_for).map((item) => text(item)).filter(Boolean);
     const byEnd = asArray(routine.by_the_end).map((item) => text(item)).filter(Boolean);
-    const week1 = routine.week1_learning !== false;
+    // Only routines that promise a learning week (1 Dec 2026: was every routine, which the app never showed).
+    const week1 = routine.week1_learning === true;
     routineRows.push(
       `(${sqlStr(slug)}, ${sqlStr(name)}, ${sqlStr(slug)}, ${sqlStr(text(routine.short_description) || name)}, ${sqlStr(cover)}, ${sqlStr(goal)}, ${num(routine.length_weeks) ?? 6}, ${num(routine.days_per_week) ?? 3}, ${clamp(num(routine.session_minutes) ?? 45, 5, 120)}, ${sqlStr(difficulty)}, ${sqlStr(equipment)}, ${isPro}, ${featured}, ${sortOrder}, 'strength', ${sqlArray(who)}, ${sqlArray(byEnd)}, ${sqlText(text(routine.why_this_split) || null)}, ${sqlText(text(routine.progression_explained) || null)})`
     );

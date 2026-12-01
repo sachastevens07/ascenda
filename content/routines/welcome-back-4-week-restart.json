@@ -100,7 +100,8 @@
       "avoid": "3 strength days, a short cardio finisher, and an optional recovery stretch you can do anytime",
       "fine": "3 strength days, a short cardio finisher, up to 1 cardio session on any spare gym days you picked, and an optional recovery stretch you can do anytime",
       "love": "3 strength days, 2 short cardio finishers, up to 1 cardio session on any spare gym days you picked, and an optional recovery stretch you can do anytime"
-    }
+    },
+    "week1_learning": true
   },
   "phases": [
     {
@@ -133,7 +134,7 @@
             {
               "slug": "dumbbell-bench-press",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
@@ -145,7 +146,7 @@
             {
               "slug": "lat-pulldown",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
@@ -183,7 +184,7 @@
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 40,
+          "estimated_minutes": 30,
           "type": "strength",
           "blocks": [
             "warmup",
@@ -213,7 +214,7 @@
             {
               "slug": "seated-dumbbell-shoulder-press",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
@@ -225,7 +226,7 @@
             {
               "slug": "seated-cable-row",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 2,
@@ -261,7 +262,7 @@
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 40,
+          "estimated_minutes": 30,
           "type": "strength",
           "blocks": [
             "warmup",
@@ -290,7 +291,7 @@
             {
               "slug": "chest-press-machine",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
@@ -303,7 +304,7 @@
             {
               "slug": "one-arm-dumbbell-row",
               "role": "secondary",
-              "sets": 3,
+              "sets": 2,
               "rep_min": 10,
               "rep_max": 12,
               "target_rir": 2,
@@ -340,7 +341,7 @@
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 40,
+          "estimated_minutes": 30,
           "type": "strength",
           "blocks": [
             "warmup",

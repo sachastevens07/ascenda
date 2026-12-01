@@ -534,12 +534,12 @@
               "sets": 3,
               "rep_min": 8,
               "rep_max": 10,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": null,
               "load_increment_note": "One plate on the stack",
-              "notes": ""
+              "notes": "New to you: start light and learn the movement first."
             },
             {
               "slug": "barbell-hip-thrust",

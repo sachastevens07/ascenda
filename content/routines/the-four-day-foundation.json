@@ -645,7 +645,7 @@
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": 2.5,
-              "notes": "Use a pad on the bar and start with just the bar or a light weight."
+              "notes": "New to you: start light and learn the movement first. Use a pad on the bar and start with just the bar or a light weight."
             },
             {
               "slug": "smith-machine-squat",
@@ -808,7 +808,7 @@
         {
           "key": "A",
           "name": "Lower A",
-          "focus": "Legs",
+          "focus": "Legs and hamstrings",
           "coach_note": "Smith machine squats lead now, then the leg press.",
           "exercises": [
             {
@@ -825,16 +825,16 @@
               "notes": ""
             },
             {
-              "slug": "leg-press",
+              "slug": "barbell-romanian-deadlift",
               "role": "secondary",
               "sets": 3,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 5,
-              "notes": ""
+              "load_increment_kg": 2.5,
+              "notes": "New to you: start with just the bar and keep it close to your legs."
             },
             {
               "slug": "bulgarian-split-squat",
@@ -982,7 +982,7 @@
         {
           "key": "C",
           "name": "Lower B",
-          "focus": "Glutes and hamstrings",
+          "focus": "Glutes and legs",
           "coach_note": "Heavier barbell hip thrusts, then your first barbell Romanian deadlift. Start light on it.",
           "exercises": [
             {
@@ -998,15 +998,15 @@
               "notes": ""
             },
             {
-              "slug": "barbell-romanian-deadlift",
+              "slug": "leg-press",
               "role": "secondary",
               "sets": 3,
-              "rep_min": 8,
-              "rep_max": 10,
-              "target_rir": 3,
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2.5,
+              "load_increment_kg": 5,
               "notes": ""
             },
             {

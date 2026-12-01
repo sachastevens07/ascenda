@@ -24,7 +24,7 @@
       "sat"
     ],
     "next_routine_suggestions": [
-      "strong-foundations-6-weeks",
+      "twice-a-week-strong",
       "the-climb-in-8-weeks"
     ],
     "slug": "the-two-day-start",
@@ -302,7 +302,7 @@
               "rest_seconds": 120,
               "load_increment_kg": null,
               "load_increment_note": "One plate on the stack",
-              "notes": ""
+              "notes": "New to you: start light and learn the movement first."
             },
             {
               "slug": "dumbbell-bench-press",

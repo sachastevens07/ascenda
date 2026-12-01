@@ -38,30 +38,30 @@
       "3 days a week",
       "Full body",
       "Build strength",
-      "Dumbbells and a bench"
+      "Machines"
     ],
     "display_tags": [
       "Beginner friendly",
       "3 days a week"
     ],
-    "equipment_summary": "Dumbbells and a bench to start, then machines and your first barbell lifts",
-    "short_description": "Start with just dumbbells and a bench, so you only need one area of the gym. Every couple of weeks you'll add a little more, until it all feels familiar.",
+    "equipment_summary": "Machines to start, then dumbbells and your first barbell lifts",
+    "short_description": "Start on the machines, which guide each movement for you. Every couple of weeks you'll add a little more, first dumbbells, then your first barbell lifts, until the whole gym feels familiar.",
     "who_its_for": [
       "You're new to the gym, or coming back after a long break",
       "You'd like a clear plan so you never have to guess what to do next",
       "You want to feel comfortable in the weights area, not just the treadmill"
     ],
     "by_the_end": [
-      "Know your way around dumbbells, the most common machines and a barbell",
+      "Know your way around the most common machines, dumbbells and your first barbell lifts",
       "Lift noticeably more on your key lifts than in week 1",
       "Have a 3-day routine you can walk in and do with confidence"
     ],
     "why_this_split": "Three full-body sessions a week means you practise every movement more than once a week, which is the fastest way to learn them. Each session trains your legs, upper body and core, so missing a day never leaves a gap.",
     "how_it_works": [
-      "Weeks 1 to 2: learn the key movements with just dumbbells and a bench, so you only need one area of the gym.",
-      "Weeks 3 to 4: try the Smith machine, leg press and cable machines, and a light first barbell hip thrust, while your dumbbell lifts keep going up.",
-      "Weeks 5 to 6: add weight to the Smith squat and barbell hip thrust you learned in weeks 3 and 4, and finish with a checkpoint.",
-      "In weeks 3 and 6 you'll re-test your key lifts to see how far you've come."
+      "Weeks 1 to 2: learn the most common machines. They guide the movement, so you can focus on how each exercise feels.",
+      "Weeks 3 to 4: your first dumbbell lifts join, starting light, while your machine lifts keep going up.",
+      "Weeks 5 to 6: try a light Smith machine squat and barbell hip thrust, and keep building on everything else.",
+      "In weeks 3 and 6 you'll re-test your leg press, hip thrust machine and lat pulldown to see how far you've come."
     ],
     "progression_explained": "When you hit the top of the rep range on every set with good form, we'll suggest a little more weight next time. Until then, aim for one more rep than last time.",
     "effort_explained": "Most sets should finish with 2 to 3 reps left in the tank. You should feel worked, never wrecked.",
@@ -69,17 +69,17 @@
       {
         "week": 2,
         "title": "Settled in",
-        "description": "Comfortable with your dumbbell sessions"
+        "description": "Comfortable on the main machines"
       },
       {
         "week": 3,
-        "title": "Machines and a barbell",
-        "description": "The Smith machine, leg press and your first barbell hip thrust"
+        "title": "Dumbbells join",
+        "description": "Your first goblet squat, dumbbell press and row"
       },
       {
         "week": 5,
-        "title": "Building on them",
-        "description": "More weight on your Smith squat and hip thrust"
+        "title": "Your first barbell lifts",
+        "description": "A light Smith squat and barbell hip thrust"
       },
       {
         "week": 6,
@@ -88,9 +88,9 @@
       }
     ],
     "checkpoint_lifts": [
-      "dumbbell-romanian-deadlift",
-      "dumbbell-bench-press",
-      "one-arm-dumbbell-row"
+      "leg-press",
+      "hip-thrust-machine",
+      "lat-pulldown"
     ],
     "checkpoint_weeks": [
       3,
@@ -107,51 +107,51 @@
       "avoid": "3 strength days, a short cardio finisher, and an optional recovery stretch you can do anytime",
       "fine": "3 strength days, a short cardio finisher, up to 1 cardio session on any spare gym days you picked, and an optional recovery stretch you can do anytime",
       "love": "3 strength days, 2 short cardio finishers, up to 2 cardio sessions on any spare gym days you picked, and an optional recovery stretch you can do anytime"
-    }
+    },
+    "week1_learning": true
   },
   "phases": [
     {
       "number": 1,
-      "name": "Dumbbells and a bench",
+      "name": "Meet the machines",
       "weeks": [
         1,
         2
       ],
-      "goal": "Learn the key movements with just dumbbells and a bench, so you only need one area of the gym.",
+      "goal": "Learn the most common machines. They guide the movement for you, so you can focus on how each exercise feels.",
       "days": [
         {
           "key": "A",
           "name": "Full body A",
           "focus": "Legs, chest and back",
-          "coach_note": "Pick up your dumbbells for the first two exercises before you start. Slow and steady on the way down.",
+          "coach_note": "Machines guide the movement, so focus on smooth, steady reps. Ask staff to show you the seat settings if you're unsure.",
           "exercises": [
             {
-              "slug": "goblet-squat",
+              "slug": "leg-press",
               "role": "main",
               "sets": 3,
-              "rep_min": 8,
+              "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "tempo": "3-1-1",
-              "load_increment_kg": 2,
-              "notes": "Lower for 3 seconds."
+              "load_increment_kg": 5,
+              "notes": "Lower slowly and keep your lower back against the pad."
             },
             {
-              "slug": "dumbbell-bench-press",
+              "slug": "chest-press-machine",
               "role": "secondary",
               "sets": 3,
-              "rep_min": 8,
+              "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "one-arm-dumbbell-row",
+              "slug": "single-arm-cable-row",
               "role": "secondary",
               "sets": 3,
               "rep_min": 10,
@@ -160,20 +160,20 @@
               "progression_rule": "load",
               "rest_seconds": 120,
               "per_side": true,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "dumbbell-glute-bridge",
+              "slug": "seated-leg-curl",
               "role": "accessory",
               "sets": 2,
               "rep_min": 10,
-              "rep_max": 15,
+              "rep_max": 12,
               "target_rir": 2,
               "progression_rule": "reps",
               "rest_seconds": 75,
-              "load_increment_kg": 2,
-              "notes": "Pause at the top."
+              "load_increment_kg": null,
+              "notes": ""
             },
             {
               "slug": "dead-bug",
@@ -203,58 +203,57 @@
         {
           "key": "B",
           "name": "Full body B",
-          "focus": "Hamstrings, shoulders and back",
-          "coach_note": "The Romanian deadlift leads today. Push your hips back and keep the dumbbells close to your legs.",
+          "focus": "Glutes, shoulders and back",
+          "coach_note": "The hip thrust machine leads today. Squeeze your glutes at the top and pause for a second.",
           "exercises": [
             {
-              "slug": "dumbbell-romanian-deadlift",
+              "slug": "hip-thrust-machine",
               "role": "main",
               "sets": 3,
-              "rep_min": 8,
+              "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "tempo": "3-1-1",
-              "load_increment_kg": 2,
-              "notes": ""
+              "load_increment_kg": null,
+              "notes": "Pause for a second at the top."
             },
             {
-              "slug": "seated-dumbbell-shoulder-press",
-              "role": "secondary",
-              "sets": 3,
-              "rep_min": 8,
-              "rep_max": 12,
-              "target_rir": 3,
-              "progression_rule": "load",
-              "rest_seconds": 120,
-              "load_increment_kg": 2,
-              "notes": ""
-            },
-            {
-              "slug": "chest-supported-dumbbell-row",
+              "slug": "shoulder-press-machine",
               "role": "secondary",
               "sets": 3,
               "rep_min": 10,
               "rep_max": 12,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "dumbbell-reverse-lunge",
+              "slug": "seated-cable-row",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 3,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": ""
+            },
+            {
+              "slug": "dumbbell-split-squat",
               "role": "accessory",
               "sets": 2,
               "rep_min": 8,
               "rep_max": 10,
-              "target_rir": 3,
+              "target_rir": 2,
               "progression_rule": "reps",
               "rest_seconds": 75,
               "per_side": true,
               "load_increment_kg": 2,
-              "notes": ""
+              "notes": "Bodyweight is fine to start. Hold on to something for balance if you like."
             },
             {
               "slug": "forearm-plank",
@@ -280,11 +279,11 @@
         {
           "key": "C",
           "name": "Full body C",
-          "focus": "Glutes, legs and chest",
-          "coach_note": "Hip thrusts lead today, then single-leg work. Hold the bench for balance whenever you need it.",
+          "focus": "Back, chest and glutes",
+          "coach_note": "Today is about your back. On the lat pulldown, pull your elbows down towards your back pockets.",
           "exercises": [
             {
-              "slug": "dumbbell-hip-thrust",
+              "slug": "lat-pulldown",
               "role": "main",
               "sets": 3,
               "rep_min": 10,
@@ -292,36 +291,35 @@
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2,
-              "notes": "Upper back on the bench, pause at the top."
+              "load_increment_kg": null,
+              "notes": "Pull to your upper chest, then control the bar back up."
             },
             {
-              "slug": "dumbbell-split-squat",
+              "slug": "chest-press-machine",
               "role": "secondary",
               "sets": 3,
-              "rep_min": 8,
-              "rep_max": 10,
-              "target_rir": 3,
-              "progression_rule": "load",
-              "rest_seconds": 120,
-              "per_side": true,
-              "load_increment_kg": 2,
-              "notes": ""
-            },
-            {
-              "slug": "incline-dumbbell-press",
-              "role": "secondary",
-              "sets": 3,
-              "rep_min": 8,
+              "rep_min": 10,
               "rep_max": 12,
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "dumbbell-lateral-raise",
+              "slug": "cable-pull-through",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 12,
+              "rep_max": 15,
+              "target_rir": 3,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": ""
+            },
+            {
+              "slug": "hip-abduction-machine",
               "role": "accessory",
               "sets": 2,
               "rep_min": 12,
@@ -329,18 +327,20 @@
               "target_rir": 2,
               "progression_rule": "reps",
               "rest_seconds": 75,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "side-plank",
+              "slug": "pallof-press",
               "role": "core",
               "sets": 2,
-              "duration_min_seconds": 15,
-              "duration_max_seconds": 25,
-              "progression_rule": "time",
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 2,
+              "progression_rule": "reps",
               "rest_seconds": 45,
               "per_side": true,
+              "load_increment_kg": null,
               "notes": ""
             }
           ],
@@ -359,31 +359,30 @@
     },
     {
       "number": 2,
-      "name": "Machines and your first barbell lift",
+      "name": "Add the dumbbells",
       "weeks": [
         3,
         4
       ],
-      "goal": "Try the Smith machine, leg press and cable machines, and a light first barbell hip thrust, while your dumbbell lifts keep going up.",
+      "goal": "Your first dumbbell lifts join, starting light, while your machine lifts keep going up.",
       "days": [
         {
           "key": "A",
           "name": "Full body A",
           "focus": "Legs, chest and back",
-          "coach_note": "Your first Smith machine squat. Set the safety stops, start with just the bar and add weight only if your form feels solid. Then meet the lat pulldown.",
+          "coach_note": "Your first dumbbell bench press. Start lighter than you think and lower the dumbbells slowly.",
           "exercises": [
             {
-              "slug": "smith-machine-squat",
+              "slug": "leg-press",
               "role": "main",
               "sets": 3,
               "rep_min": 8,
-              "rep_max": 10,
-              "target_rir": 3,
+              "rep_max": 12,
+              "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": "Feet slightly forward of the bar."
+              "load_increment_kg": 5,
+              "notes": "Lower slowly and keep your lower back against the pad."
             },
             {
               "slug": "dumbbell-bench-press",
@@ -391,109 +390,27 @@
               "sets": 3,
               "rep_min": 8,
               "rep_max": 12,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": 2,
-              "notes": ""
+              "notes": "New to you: start light and learn the movement first."
             },
             {
-              "slug": "lat-pulldown",
+              "slug": "one-arm-dumbbell-row",
               "role": "secondary",
               "sets": 3,
               "rep_min": 10,
               "rep_max": 12,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "dumbbell-hip-thrust",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
-              "load_increment_kg": 2,
-              "notes": ""
-            },
-            {
-              "slug": "pallof-press",
-              "role": "core",
-              "sets": 2,
-              "rep_min": 8,
-              "rep_max": 10,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 45,
               "per_side": true,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            }
-          ],
-          "warmup_id": "warmup-full-body",
-          "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 40,
-          "type": "strength",
-          "blocks": [
-            "warmup",
-            "strength",
-            "cardio_finisher",
-            "cooldown"
-          ]
-        },
-        {
-          "key": "B",
-          "name": "Full body B",
-          "focus": "Hamstrings, shoulders and back",
-          "coach_note": "Heavier Romanian deadlifts than in weeks 1 and 2. Then meet the leg press: open its guide first and start light.",
-          "exercises": [
-            {
-              "slug": "dumbbell-romanian-deadlift",
-              "role": "main",
-              "sets": 3,
-              "rep_min": 8,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "load",
-              "rest_seconds": 120,
               "load_increment_kg": 2,
-              "notes": ""
+              "notes": "New to you: start light and learn the movement first."
             },
             {
-              "slug": "shoulder-press-machine",
-              "role": "secondary",
-              "sets": 3,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "load",
-              "rest_seconds": 120,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "seated-cable-row",
-              "role": "secondary",
-              "sets": 3,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "load",
-              "rest_seconds": 120,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "leg-press",
+              "slug": "seated-leg-curl",
               "role": "accessory",
               "sets": 2,
               "rep_min": 10,
@@ -501,8 +418,8 @@
               "target_rir": 2,
               "progression_rule": "reps",
               "rest_seconds": 75,
-              "load_increment_kg": 5,
-              "notes": "Feet hip-width in the middle of the platform."
+              "load_increment_kg": null,
+              "notes": ""
             },
             {
               "slug": "dead-bug",
@@ -525,17 +442,18 @@
           "blocks": [
             "warmup",
             "strength",
+            "cardio_finisher",
             "cooldown"
           ]
         },
         {
-          "key": "C",
-          "name": "Full body C",
-          "focus": "Legs, glutes and back",
-          "coach_note": "Goblet squats are back and should feel much stronger. Then your first barbell hip thrust: use a pad on the bar and start light.",
+          "key": "B",
+          "name": "Full body B",
+          "focus": "Glutes, hamstrings and shoulders",
+          "coach_note": "The dumbbell Romanian deadlift is new: push your hips back and keep the dumbbells close to your legs.",
           "exercises": [
             {
-              "slug": "goblet-squat",
+              "slug": "hip-thrust-machine",
               "role": "main",
               "sets": 3,
               "rep_min": 8,
@@ -543,23 +461,36 @@
               "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2,
-              "notes": ""
+              "load_increment_kg": null,
+              "notes": "Pause for a second at the top."
             },
             {
-              "slug": "barbell-hip-thrust",
+              "slug": "dumbbell-romanian-deadlift",
               "role": "secondary",
               "sets": 3,
-              "rep_min": 10,
+              "rep_min": 8,
               "rep_max": 12,
               "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": 2.5,
-              "notes": "Start with just the bar or a light weight."
+              "tempo": "3-1-1",
+              "load_increment_kg": 2,
+              "notes": "New to you: start light and learn the movement first. Lower for 3 seconds."
             },
             {
-              "slug": "one-arm-dumbbell-row",
+              "slug": "seated-dumbbell-shoulder-press",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 12,
+              "target_rir": 3,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": 2,
+              "notes": "New to you: start light and learn the movement first."
+            },
+            {
+              "slug": "seated-cable-row",
               "role": "secondary",
               "sets": 3,
               "rep_min": 10,
@@ -567,12 +498,75 @@
               "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "per_side": true,
-              "load_increment_kg": 2,
+              "load_increment_kg": null,
               "notes": ""
             },
             {
-              "slug": "dumbbell-step-up",
+              "slug": "forearm-plank",
+              "role": "core",
+              "sets": 2,
+              "duration_min_seconds": 25,
+              "duration_max_seconds": 35,
+              "progression_rule": "time",
+              "rest_seconds": 45,
+              "notes": ""
+            }
+          ],
+          "warmup_id": "warmup-full-body",
+          "cooldown_id": "cooldown-full-body",
+          "estimated_minutes": 40,
+          "type": "strength",
+          "blocks": [
+            "warmup",
+            "strength",
+            "cooldown"
+          ]
+        },
+        {
+          "key": "C",
+          "name": "Full body C",
+          "focus": "Back, legs and chest",
+          "coach_note": "Your first goblet squat. Hold the dumbbell close to your chest and sit down between your heels.",
+          "exercises": [
+            {
+              "slug": "lat-pulldown",
+              "role": "main",
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 12,
+              "target_rir": 2,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": "Pull to your upper chest, then control the bar back up."
+            },
+            {
+              "slug": "goblet-squat",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 3,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "tempo": "3-1-1",
+              "load_increment_kg": 2,
+              "notes": "New to you: start light and learn the movement first. Lower for 3 seconds."
+            },
+            {
+              "slug": "chest-press-machine",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 12,
+              "target_rir": 2,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": ""
+            },
+            {
+              "slug": "dumbbell-split-squat",
               "role": "accessory",
               "sets": 2,
               "rep_min": 8,
@@ -585,33 +579,22 @@
               "notes": ""
             },
             {
-              "slug": "hip-abduction-machine",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 12,
-              "rep_max": 15,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "side-plank",
+              "slug": "pallof-press",
               "role": "core",
               "sets": 2,
-              "duration_min_seconds": 20,
-              "duration_max_seconds": 30,
-              "progression_rule": "time",
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 2,
+              "progression_rule": "reps",
               "rest_seconds": 45,
               "per_side": true,
+              "load_increment_kg": null,
               "notes": ""
             }
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 45,
+          "estimated_minutes": 40,
           "type": "strength",
           "blocks": [
             "warmup",
@@ -624,21 +607,21 @@
     },
     {
       "number": 3,
-      "name": "Build on your new lifts",
+      "name": "Your first barbell lifts",
       "weeks": [
         5,
         6
       ],
-      "goal": "Add weight to the Smith squat and barbell hip thrust you learned in weeks 3 and 4, and finish with a checkpoint.",
+      "goal": "Try a light Smith machine squat and barbell hip thrust, keep building on everything else, and finish with a checkpoint.",
       "days": [
         {
           "key": "A",
           "name": "Full body A",
           "focus": "Legs, chest and back",
-          "coach_note": "Smith machine squats lead again, a little heavier than in weeks 3 and 4. Same safety stops, same depth.",
+          "coach_note": "Your first Smith machine squat comes after the leg press, so your legs are already warm. Start with just the bar.",
           "exercises": [
             {
-              "slug": "smith-machine-squat",
+              "slug": "leg-press",
               "role": "main",
               "sets": 3,
               "rep_min": 8,
@@ -646,9 +629,20 @@
               "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
+              "load_increment_kg": 5,
+              "notes": "Lower slowly and keep your lower back against the pad."
+            },
+            {
+              "slug": "smith-machine-squat",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 3,
+              "progression_rule": "load",
+              "rest_seconds": 120,
               "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
+              "notes": "New to you: start with just the bar and add weight only if every rep looks the same."
             },
             {
               "slug": "dumbbell-bench-press",
@@ -663,7 +657,7 @@
               "notes": ""
             },
             {
-              "slug": "lat-pulldown",
+              "slug": "one-arm-dumbbell-row",
               "role": "secondary",
               "sets": 3,
               "rep_min": 8,
@@ -671,19 +665,6 @@
               "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "walking-lunge",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 8,
-              "rep_max": 10,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
               "per_side": true,
               "load_increment_kg": 2,
               "notes": ""
@@ -698,7 +679,6 @@
               "progression_rule": "reps",
               "rest_seconds": 45,
               "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
               "notes": ""
             }
           ],
@@ -716,12 +696,24 @@
         {
           "key": "B",
           "name": "Full body B",
-          "focus": "Hamstrings, shoulders and back",
-          "coach_note": "Your heaviest Romanian deadlifts yet. Same form, just a little more weight.",
+          "focus": "Glutes, hamstrings and shoulders",
+          "coach_note": "Keep the dumbbell Romanian deadlift smooth and controlled. Add weight only if your back stays flat.",
           "exercises": [
             {
-              "slug": "dumbbell-romanian-deadlift",
+              "slug": "hip-thrust-machine",
               "role": "main",
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 2,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": "Pause for a second at the top."
+            },
+            {
+              "slug": "dumbbell-romanian-deadlift",
+              "role": "secondary",
               "sets": 3,
               "rep_min": 8,
               "rep_max": 10,
@@ -753,30 +745,17 @@
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
               "notes": ""
             },
             {
-              "slug": "seated-leg-curl",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
-              "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
-              "notes": ""
-            },
-            {
-              "slug": "forearm-plank",
+              "slug": "side-plank",
               "role": "core",
               "sets": 2,
-              "duration_min_seconds": 30,
-              "duration_max_seconds": 40,
+              "duration_min_seconds": 20,
+              "duration_max_seconds": 30,
               "progression_rule": "time",
               "rest_seconds": 45,
+              "per_side": true,
               "notes": ""
             }
           ],
@@ -793,70 +772,56 @@
         {
           "key": "C",
           "name": "Full body C",
-          "focus": "Glutes, legs and back",
-          "coach_note": "Barbell hip thrusts lead now. Add a little weight if last time felt solid.",
+          "focus": "Back, glutes and chest",
+          "coach_note": "Your first barbell hip thrust. Use a pad on the bar, start with just the bar and set up on a bench at knee height.",
           "exercises": [
             {
-              "slug": "barbell-hip-thrust",
+              "slug": "lat-pulldown",
               "role": "main",
               "sets": 3,
               "rep_min": 8,
-              "rep_max": 12,
+              "rep_max": 10,
               "target_rir": 2,
+              "progression_rule": "load",
+              "rest_seconds": 120,
+              "load_increment_kg": null,
+              "notes": "Pull to your upper chest, then control the bar back up."
+            },
+            {
+              "slug": "barbell-hip-thrust",
+              "role": "secondary",
+              "sets": 3,
+              "rep_min": 10,
+              "rep_max": 12,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": 2.5,
-              "notes": ""
+              "notes": "New to you: start with just the bar and a pad, then add weight slowly."
             },
             {
-              "slug": "leg-press",
-              "role": "secondary",
-              "sets": 3,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "load",
-              "rest_seconds": 120,
-              "load_increment_kg": 5,
-              "notes": ""
-            },
-            {
-              "slug": "one-arm-dumbbell-row",
+              "slug": "chest-press-machine",
               "role": "secondary",
               "sets": 3,
               "rep_min": 8,
-              "rep_max": 12,
+              "rep_max": 10,
               "target_rir": 2,
               "progression_rule": "load",
               "rest_seconds": 120,
-              "per_side": true,
-              "load_increment_kg": 2,
-              "notes": ""
-            },
-            {
-              "slug": "incline-dumbbell-press",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 10,
-              "rep_max": 12,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
-              "load_increment_kg": 2,
-              "notes": ""
-            },
-            {
-              "slug": "cable-glute-kickback",
-              "role": "accessory",
-              "sets": 2,
-              "rep_min": 12,
-              "rep_max": 15,
-              "target_rir": 2,
-              "progression_rule": "reps",
-              "rest_seconds": 75,
-              "per_side": true,
               "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
+              "notes": ""
+            },
+            {
+              "slug": "dumbbell-reverse-lunge",
+              "role": "accessory",
+              "sets": 2,
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 2,
+              "progression_rule": "reps",
+              "rest_seconds": 75,
+              "per_side": true,
+              "load_increment_kg": 2,
               "notes": ""
             },
             {
@@ -870,13 +835,12 @@
               "rest_seconds": 45,
               "per_side": true,
               "load_increment_kg": null,
-              "load_increment_note": "One plate on the stack",
               "notes": ""
             }
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 45,
+          "estimated_minutes": 40,
           "type": "strength",
           "blocks": [
             "warmup",
@@ -894,7 +858,7 @@
       "phase": 1,
       "is_checkpoint": false,
       "is_lighter_week": false,
-      "week_note": "Learning week: one set fewer on everything. Focus on how each movement feels."
+      "week_note": "Learning week: one set fewer on everything. Machines guide the movement, so focus on how each one feels."
     },
     {
       "week": 2,
@@ -908,21 +872,21 @@
       "phase": 2,
       "is_checkpoint": true,
       "is_lighter_week": false,
-      "week_note": "Checkpoint week, plus your first machines and a light barbell hip thrust. Start light on anything new."
+      "week_note": "Checkpoint week on your three machine lifts, plus your first dumbbell lifts. Start light on anything new."
     },
     {
       "week": 4,
       "phase": 2,
       "is_checkpoint": false,
       "is_lighter_week": false,
-      "week_note": "The new lifts should feel more familiar now. Keep nudging the weights up."
+      "week_note": "The dumbbell lifts should feel more familiar now. Keep nudging the weights up."
     },
     {
       "week": 5,
       "phase": 3,
       "is_checkpoint": false,
       "is_lighter_week": false,
-      "week_note": "Your Smith squat and barbell hip thrust lead now. Add weight only if your form feels solid."
+      "week_note": "Your first Smith squat and barbell hip thrust. Start with just the bar and add weight only if your form feels solid."
     },
     {
       "week": 6,

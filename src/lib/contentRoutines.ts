@@ -130,6 +130,8 @@ export type ContentRoutineOverlay = {
   plan_reveal_milestones: ContentPlanMilestone[];
   checkpoint_lifts: string[];
   lighter_weeks: number[];
+  /** Week 1 is a learning week: one set fewer on everything (routine.week1_learning). */
+  week1_learning: boolean;
   who_its_for: string[];
   by_the_end: string[];
   why_this_split: string;
@@ -387,6 +389,7 @@ function parseOverlay(file: unknown): ContentRoutineOverlay | null {
     plan_reveal_milestones: milestones,
     checkpoint_lifts: asArray(routine.checkpoint_lifts).map((value) => resolveExerciseSlug(String(value))),
     lighter_weeks,
+    week1_learning: routine.week1_learning === true,
     who_its_for: asArray(routine.who_its_for).map(text).filter(Boolean),
     by_the_end: asArray(routine.by_the_end).map(text).filter(Boolean),
     why_this_split: text(routine.why_this_split),
@@ -525,4 +528,31 @@ export function contentSlotFor(day: ContentDay, exerciseId: string, position: nu
     day.exercises[position - 1] ??
     null
   );
+}
+
+/**
+ * Sets for one week of a routine. Phase days repeat across their weeks, so the learning
+ * week and the lighter week are applied here (same rule as scripts/emit-content-routines-sql.ts):
+ * week 1 of a learning routine is one set fewer (never below 2), a lighter week is about
+ * 65% of the sets (rounded down, never below 1).
+ */
+export function setsForWeek(
+  sets: number,
+  overlay: Pick<ContentRoutineOverlay, 'lighter_weeks' | 'week1_learning'> | null | undefined,
+  weekNumber: number
+): number {
+  if (!overlay) return sets;
+  let next = sets;
+  if (overlay.week1_learning && weekNumber === 1) next = Math.max(Math.min(2, sets), next - 1);
+  if (overlay.lighter_weeks.includes(weekNumber)) next = Math.max(1, Math.floor(next * 0.65));
+  return next;
+}
+
+/** True for the weeks that must never be padded with extra sets (learning week, lighter week). */
+export function isReducedWeek(
+  overlay: Pick<ContentRoutineOverlay, 'lighter_weeks' | 'week1_learning'> | null | undefined,
+  weekNumber: number
+): boolean {
+  if (!overlay) return false;
+  return (overlay.week1_learning && weekNumber === 1) || overlay.lighter_weeks.includes(weekNumber);
 }

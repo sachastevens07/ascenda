@@ -173,6 +173,18 @@
               "notes": ""
             },
             {
+              "slug": "leg-extension",
+              "role": "accessory",
+              "sets": 3,
+              "rep_min": 12,
+              "rep_max": 15,
+              "target_rir": 1,
+              "progression_rule": "reps",
+              "rest_seconds": 75,
+              "load_increment_kg": null,
+              "notes": ""
+            },
+            {
               "slug": "hanging-knee-raise",
               "role": "core",
               "sets": 3,
@@ -187,7 +199,7 @@
           ],
           "warmup_id": "warmup-lower-body",
           "cooldown_id": "cooldown-lower-body",
-          "estimated_minutes": 45,
+          "estimated_minutes": 50,
           "type": "strength",
           "blocks": [
             "warmup",

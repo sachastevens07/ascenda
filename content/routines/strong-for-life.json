@@ -377,11 +377,11 @@
               "sets": 3,
               "rep_min": 8,
               "rep_max": 12,
-              "target_rir": 2,
+              "target_rir": 3,
               "progression_rule": "load",
               "rest_seconds": 120,
               "load_increment_kg": 2,
-              "notes": ""
+              "notes": "New to you: start light and learn the movement first."
             },
             {
               "slug": "assisted-pull-up",

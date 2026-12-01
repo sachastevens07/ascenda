@@ -378,14 +378,14 @@
             {
               "slug": "barbell-back-squat",
               "role": "main",
-              "sets": 4,
-              "rep_min": 6,
-              "rep_max": 8,
-              "target_rir": 2,
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 10,
+              "target_rir": 3,
               "progression_rule": "load",
-              "rest_seconds": 180,
+              "rest_seconds": 120,
               "load_increment_kg": 2.5,
-              "notes": ""
+              "notes": "New to you: start with just the bar and add weight only if every rep looks the same."
             },
             {
               "slug": "dumbbell-bench-press",
@@ -441,7 +441,7 @@
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 45,
+          "estimated_minutes": 40,
           "type": "strength",
           "blocks": [
             "warmup",
@@ -629,14 +629,14 @@
             {
               "slug": "barbell-back-squat",
               "role": "main",
-              "sets": 4,
-              "rep_min": 6,
-              "rep_max": 8,
+              "sets": 3,
+              "rep_min": 8,
+              "rep_max": 10,
               "target_rir": 2,
               "progression_rule": "load",
-              "rest_seconds": 180,
+              "rest_seconds": 120,
               "load_increment_kg": 2.5,
-              "notes": ""
+              "notes": "New to you: start with just the bar and add weight only if every rep looks the same."
             },
             {
               "slug": "dumbbell-bench-press",
@@ -692,7 +692,7 @@
           ],
           "warmup_id": "warmup-full-body",
           "cooldown_id": "cooldown-full-body",
-          "estimated_minutes": 45,
+          "estimated_minutes": 40,
           "type": "strength",
           "blocks": [
             "warmup",
