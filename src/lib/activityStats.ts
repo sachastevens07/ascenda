@@ -1,9 +1,9 @@
-import { fillCopy, streakCopy } from '@/lib/copy';
+import { fillCopy, sessionCompleteCopy, streakCopy } from '@/lib/copy';
 import type { Equipment } from '@/lib/exercises';
 import { addDays, startOfWeekMonday, toIso } from '@/lib/planner';
 import type { ExerciseBests, ProgressSet } from '@/lib/progress';
 import { parseDate } from '@/lib/progress';
-import { usesWeight } from '@/lib/programmes';
+import { formatKg, usesWeight } from '@/lib/programmes';
 import { parseSessionType, sessionTypeFromSource, type SessionType } from '@/lib/sessionTypes';
 import type { LoggedSet, SessionSource } from '@/lib/sessions';
 import { supabase } from '@/lib/supabase';
@@ -452,13 +452,23 @@ export async function saveStreakGoal(goal: StreakGoal): Promise<void> {
   }
 }
 
+export type SessionWinKind = 'pb' | 'routine' | 'welcome' | 'checkpoint' | 'first' | 'up';
+
+export type SessionWin = { kind: SessionWinKind; text: string };
+
+/** Personal bests first, then firsts, then weight up since last time. One line per exercise. */
 export function collectSessionWins(input: {
   exercises: { id: string; name: string; equipment: Equipment }[];
   ticked: Record<string, { weightKg: number | null; reps: number }[]>;
   previous: Record<string, LoggedSet[]>;
   bests: Record<string, ExerciseBests>;
-}): string[] {
-  const wins: string[] = [];
+  /** Exercises where a ticked working set set a record in the logger (same rule as the in-set "New PB" tag). */
+  recordExerciseIds?: Set<string>;
+}): SessionWin[] {
+  const templates = sessionCompleteCopy.win_templates;
+  const pbs: SessionWin[] = [];
+  const firsts: SessionWin[] = [];
+  const ups: SessionWin[] = [];
   for (const exercise of input.exercises) {
     const sets = input.ticked[exercise.id] ?? [];
     if (sets.length === 0) continue;
@@ -470,19 +480,26 @@ export function collectSessionWins(input: {
     }, null as number | null);
 
     if (last.length === 0 && !best) {
-      wins.push(`First time on ${exercise.name}!`);
+      firsts.push({ kind: 'first', text: fillCopy(templates.first_exercise, { exercise: exercise.name }) });
       continue;
     }
 
-    if (heaviest !== null && best && heaviest > best.weightKg) {
-      wins.push(`New personal best on ${exercise.name}`);
+    const isRecord = input.recordExerciseIds
+      ? input.recordExerciseIds.has(exercise.id)
+      : heaviest !== null && Boolean(best) && heaviest > (best?.weightKg ?? Infinity);
+    if (isRecord) {
+      pbs.push({ kind: 'pb', text: fillCopy(templates.pb, { exercise: exercise.name }) });
+      continue;
     }
 
     const lastWeight = last.find((set) => set.weight_kg !== null)?.weight_kg ?? null;
     if (heaviest !== null && lastWeight !== null && heaviest > lastWeight) {
       const bump = Math.round((heaviest - lastWeight) * 100) / 100;
-      wins.push(`+${bump} kg on ${exercise.name} since last time`);
+      ups.push({
+        kind: 'up',
+        text: fillCopy(templates.load_up, { delta: formatKg(bump), exercise: exercise.name }),
+      });
     }
   }
-  return wins.slice(0, 3);
+  return [...pbs, ...firsts, ...ups];
 }

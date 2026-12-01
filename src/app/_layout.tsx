@@ -327,6 +327,10 @@ function RootNavigator() {
             }}
           />
           <Stack.Screen
+            name="session-complete/[id]"
+            options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+          />
+          <Stack.Screen
             name="programme"
             options={{
               headerShown: true,

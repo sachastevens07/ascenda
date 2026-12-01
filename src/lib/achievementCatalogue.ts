@@ -37,6 +37,8 @@ export type AchievementDef = {
   show_progress: boolean;
   progress_unit: string | null;
   available_from: string | null;
+  /** Surprise badges: not listed, even greyed out, until earned. */
+  hidden: boolean;
 };
 
 type Json = Record<string, unknown>;
@@ -178,6 +180,7 @@ function parseAchievement(item: Json): AchievementDef | null {
     show_progress: Boolean(item.show_progress),
     progress_unit: text(item.progress_unit) || null,
     available_from: text(item.available_from) || null,
+    hidden: Boolean(item.hidden),
   };
 }
 

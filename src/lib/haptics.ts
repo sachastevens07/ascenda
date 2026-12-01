@@ -36,6 +36,24 @@ export function successTap(): void {
   safe((haptics) => haptics.notificationAsync(haptics.NotificationFeedbackType.Success));
 }
 
+/** A set was ticked: small and crisp, so it can happen 20 times a session. */
+export function setTickTap(): void {
+  safe((haptics) => haptics.impactAsync(haptics.ImpactFeedbackStyle.Rigid));
+}
+
+/**
+ * Rest is over: two soft taps instead of a long buzz.
+ * Returns false when this build has no haptics, so the caller can vibrate instead.
+ */
+export function restOverTap(): boolean {
+  if (!mod) return false;
+  safe((haptics) => haptics.notificationAsync(haptics.NotificationFeedbackType.Warning));
+  setTimeout(() => {
+    safe((haptics) => haptics.impactAsync(haptics.ImpactFeedbackStyle.Soft));
+  }, 320);
+  return true;
+}
+
 /** Older names, used by the onboarding inputs. */
 export const hapticSelection = selectionTap;
 export const hapticLight = lightTap;

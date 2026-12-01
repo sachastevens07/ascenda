@@ -609,10 +609,11 @@
       "rest_sheet_hint": "The timer is a guide. Start your next set when your breathing has settled and you're ready to give it a good effort.",
       "find_starting_weight": "New to this one? Start light. Pick a weight where your last rep still feels like you could do 3 more with good form.",
       "starting_weight_title": "New to this one?",
-      "starting_weight_body": "Start light. Pick a weight where your last rep still feels like you could do 3 more with good form."
+      "starting_weight_body": "Start light. Pick a weight where your last rep still feels like you could do 3 more with good form.",
+      "pb_tag": "New PB"
     },
     "session_complete": {
-      "_note": "Shown after Finish. Wins are chosen by the app from real data: max 3, most meaningful first.",
+      "_note": "Full screen shown after Finish (research change 1, 1 Dec 2026). Wins are chosen by the app from real data: max 4, personal bests first. Never mention missed sessions or compare her with others.",
       "title": "Session complete",
       "subtitle": "{session_name} · {duration}",
       "stats": {
@@ -634,12 +635,23 @@
         "badge": "New award: {badge}",
         "phase_complete": "{phase} complete",
         "consistency": "Session {count}. Look at you go.",
-        "fallback": "You showed up. That's the win."
+        "fallback": "You showed up. That's the win.",
+        "load_up": "+{delta} on {exercise} since last time",
+        "routine": "You finished {routine_name}"
       },
       "fuel_suggestion": "Fuel for later: {recipe_or_collection}",
       "share": "Share",
       "done": "Done",
-      "invite_nudge": "Know someone who'd like a training partner? Invite a friend."
+      "invite_nudge": "Know someone who'd like a training partner? Invite a friend.",
+      "eyebrow": "Session done",
+      "title_routine": "You finished the routine",
+      "minutes_unit": "min",
+      "feel_thanks": "Thanks. We'll use that next time.",
+      "fuel_title": "Fuel for later",
+      "see_recipe": "See recipe",
+      "share_message": "{session_name} done: {duration}, {sets} sets. Training with Evoluma.",
+      "share_link": "Try it with me: {link}",
+      "share_error": "Couldn't open sharing. You can still take a screenshot."
     },
     "welcome_back": {
       "_note": "AGENTS.md H2. Never mention how long she's been away or what she missed.",

@@ -94,6 +94,10 @@ type Metrics = {
   distinct_equipment_types_logged: Set<string>;
   exercises_logged: Set<string>;
   cardio_machines_logged: Set<string>;
+  early_sessions: number;
+  evening_sessions: number;
+  first_of_month_sessions: number;
+  new_exercises_after_4_weeks: number;
 };
 
 function isMissingHideColumn(error: { message?: string; code?: string } | null | undefined): boolean {
@@ -320,6 +324,41 @@ function loggedEquipment(sets: ProgressSet[]): Set<Equipment> {
   return new Set(sets.map((set) => set.equipment));
 }
 
+/** Local hour (0 to 23) a session finished, on her phone's clock. Null if unknown. */
+function finishedHour(session: FinishedSessionMeta): number | null {
+  if (!session.completed_at) return null;
+  const at = new Date(session.completed_at);
+  return Number.isNaN(at.getTime()) ? null : at.getHours();
+}
+
+export function isEarlySession(session: FinishedSessionMeta): boolean {
+  const hour = finishedHour(session);
+  return hour !== null && hour < 8;
+}
+
+export function isEveningSession(session: FinishedSessionMeta): boolean {
+  const hour = finishedHour(session);
+  return hour !== null && hour >= 20;
+}
+
+export function isFirstOfMonth(session: FinishedSessionMeta): boolean {
+  return session.date.slice(8, 10) === '01';
+}
+
+/** Dates (YYYY-MM-DD) she first logged each exercise at least 28 days after her first training session. */
+export function newExerciseDatesAfterFourWeeks(sets: ProgressSet[], firstTrainingDate: string | null): string[] {
+  if (!firstTrainingDate) return [];
+  const firstSeen = new Map<string, string>();
+  for (const set of sets) {
+    const slug = resolveExerciseSlug(set.exerciseId);
+    const seen = firstSeen.get(slug);
+    if (!seen || set.date < seen) firstSeen.set(slug, set.date);
+  }
+  const start = new Date(`${firstTrainingDate}T12:00:00`);
+  const cutoff = new Date(start.getTime() + 28 * 86_400_000).toISOString().slice(0, 10);
+  return [...firstSeen.values()].filter((date) => date >= cutoff).sort();
+}
+
 function metricNumber(name: string, metrics: Metrics): number {
   switch (name) {
     case 'sessions_completed':
@@ -354,6 +393,14 @@ function metricNumber(name: string, metrics: Metrics): number {
       return metrics.distinct_exercises_logged;
     case 'distinct_equipment_types_logged':
       return metrics.distinct_equipment_types_logged.size;
+    case 'early_sessions':
+      return metrics.early_sessions;
+    case 'evening_sessions':
+      return metrics.evening_sessions;
+    case 'first_of_month_sessions':
+      return metrics.first_of_month_sessions;
+    case 'new_exercises_after_4_weeks':
+      return metrics.new_exercises_after_4_weeks;
     default:
       return 0;
   }
@@ -397,6 +444,12 @@ export function evaluateAchievementRule(rule: string, metrics: Metrics): { ok: b
 
 function unlockedOnFor(def: AchievementDef, sets: ProgressSet[], trained: FinishedSessionMeta[], stretches: FinishedSessionMeta[], extras: AchievementExtras, streak: WeeklyStreak): string | null {
   if (def.id === 'first-full-week') return streak.firstGoldMonday;
+  if (def.id === 'early-start') return trained.find(isEarlySession)?.date ?? null;
+  if (def.id === 'evening-session') return trained.find(isEveningSession)?.date ?? null;
+  if (def.id === 'fresh-start') return trained.find(isFirstOfMonth)?.date ?? null;
+  if (def.id === 'still-exploring') {
+    return newExerciseDatesAfterFourWeeks(sets, trained[0]?.date ?? null)[0] ?? null;
+  }
   if (def.id === 'back-on-track') return extras.welcomeBackAt;
   if (def.id === 'first-dumbbell-lift') return firstSetDate(sets, (set) => set.equipment === 'dumbbell');
   if (def.id === 'first-machine') return firstSetDate(sets, (set) => set.equipment === 'machine');
@@ -540,12 +593,18 @@ export function getAchievementGroups(input: {
     distinct_equipment_types_logged: new Set(equipment),
     exercises_logged: slugs,
     cardio_machines_logged: new Set(extras.cardioMachines),
+    early_sessions: trained.filter(isEarlySession).length,
+    evening_sessions: trained.filter(isEveningSession).length,
+    first_of_month_sessions: trained.filter(isFirstOfMonth).length,
+    new_exercises_after_4_weeks: newExerciseDatesAfterFourWeeks(input.sets, trained[0]?.date ?? null).length,
   };
 
   const byFamily = new Map<AchievementFamily, AchievementBadge[]>();
   for (const def of visibleAchievementDefs()) {
     const badge = toBadge(def, metrics, input.sets, trained, stretches, extras, input.streak);
     if (!isFeatureEnabled('stretches') && def.family === 'stretch' && !badge.unlocked) continue;
+    // Surprise badges stay out of sight until she earns one.
+    if (def.hidden && !badge.unlocked) continue;
     const list = byFamily.get(def.family) ?? [];
     list.push(badge);
     byFamily.set(def.family, list);

@@ -66,6 +66,7 @@ import {
   type LifeStageChoice,
   type OnboardingDraft,
 } from '@/lib/onboardingAnswers';
+import { saveHideStreak } from '@/lib/streak';
 import {
   LIFE_STAGE_SCREEN,
   ONBOARDING_SCREENS,
@@ -805,6 +806,11 @@ export default function OnboardingScreen() {
           (Boolean(lifeStageConsentTarget(draft.life_stage_choice)) && hasActiveLifeStageConsent),
         saveLifeStage: setLifeStage,
       });
+      if (!isRebuild && !isEditing && isUnder18Band(storedAgeBand(draft))) {
+        // ICO Children's Code: streaks are a reward loop, so 16 and 17-year-olds start
+        // with the streak hidden. She can turn it on in Profile (research change 8).
+        await saveHideStreak(true).catch(() => {});
+      }
       if (!isRebuild) {
         if (draft.reminders_skipped) {
           await saveReminderPrefs({ sessionReminders: false }).catch(() => {});

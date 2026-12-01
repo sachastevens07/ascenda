@@ -101,6 +101,9 @@ export function SetRow({
   const commitAt = 52;
   const flyOff = 420;
   const translate = useRef(new Animated.Value(0)).current;
+  const tickScale = useRef(new Animated.Value(1)).current;
+  const pbScale = useRef(new Animated.Value(0)).current;
+  const wasCompleted = useRef(completed);
   const startX = useRef(0);
   const onDeleteRef = useRef(onDelete);
   onDeleteRef.current = onDelete;
@@ -109,6 +112,35 @@ export function SetRow({
     startX.current = 0;
     translate.setValue(0);
   }, [setNumber, translate]);
+
+  // A small bounce when the set is ticked (not on first render, not when unticked).
+  useEffect(() => {
+    const ticked = completed && !wasCompleted.current;
+    wasCompleted.current = completed;
+    if (!ticked) return;
+    tickScale.setValue(0.82);
+    Animated.spring(tickScale, {
+      toValue: 1,
+      friction: 4,
+      tension: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [completed, tickScale]);
+
+  // "New PB" pops in over the Previous column while the row glows.
+  useEffect(() => {
+    if (!pbGlow) {
+      pbScale.setValue(0);
+      return;
+    }
+    pbScale.setValue(0.6);
+    Animated.spring(pbScale, {
+      toValue: 1,
+      friction: 5,
+      tension: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [pbGlow, pbScale]);
 
   const pan = useMemo(() => {
     const snapTo = (to: number, onDone?: () => void) => {
@@ -178,12 +210,27 @@ export function SetRow({
           </Pressable>
         ) : null}
       </View>
-      <AppText
-        variant="caption"
-        numberOfLines={1}
-        style={[styles.prevCol, { color: colours.inkMuted, fontVariant: ['tabular-nums'] }]}>
-        {previousLabel ?? '-'}
-      </AppText>
+      {pbGlow ? (
+        <View style={styles.prevCol} accessibilityLiveRegion="polite">
+          <Animated.View
+            style={[
+              styles.pbTag,
+              { backgroundColor: colours.accent, borderRadius: radius.full, transform: [{ scale: pbScale }] },
+            ]}>
+            <Ionicons name="trophy" size={12} color={colours.onAccent} />
+            <AppText variant="caption" numberOfLines={1} style={{ color: colours.onAccent }}>
+              {loggerCopy.pb_tag}
+            </AppText>
+          </Animated.View>
+        </View>
+      ) : (
+        <AppText
+          variant="caption"
+          numberOfLines={1}
+          style={[styles.prevCol, { color: colours.inkMuted, fontVariant: ['tabular-nums'] }]}>
+          {previousLabel ?? '-'}
+        </AppText>
+      )}
       {weighted ? (
         <View style={styles.kgCol}>
           <TextInput
@@ -264,7 +311,9 @@ export function SetRow({
             borderRadius: radius.md,
           },
         ]}>
-        <Ionicons name="checkmark" size={20} color={completed ? colours.onBrand : colours.brand} />
+        <Animated.View style={{ transform: [{ scale: tickScale }] }}>
+          <Ionicons name="checkmark" size={20} color={completed ? colours.onBrand : colours.brand} />
+        </Animated.View>
       </Pressable>
     </>
   );
@@ -554,6 +603,14 @@ const styles = StyleSheet.create({
   },
   prevCol: {
     flex: 1.15,
+  },
+  pbTag: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   kgCol: {
     width: 72,

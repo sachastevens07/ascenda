@@ -535,7 +535,8 @@ export default function HomeScreen() {
             });
           if (!hideStreak) void maybeCelebrateStreakGoal(streak);
           void maybeTrackStreakRepair(streak);
-          void maybePromptMissedWeek(streak);
+          // The rest-week prompt talks about the streak, so it stays quiet when the streak is hidden.
+          if (!hideStreak) void maybePromptMissedWeek(streak);
           void maybeAskSessionReminders();
           void syncPlannerReminders();
         } catch {

@@ -7,7 +7,8 @@
     "repeatable badges show a count (e.g. 'Back on track x3') rather than earning a new badge each time.",
     "available_from 'v2.3' badges stay hidden until cardio ships.",
     "celebration is the short message shown in the earned sheet and post-session wins. Never mention missed sessions or compare her with others.",
-    "Profile setting hide_achievements hides this whole feature."
+    "Profile setting hide_achievements hides this whole feature.",
+    "hidden badges (research change 6, 1 Dec 2026) are surprises: they are not listed, even greyed out, until earned. Keep them rare and about showing up, never volume."
   ],
   "families": [
     {
@@ -75,7 +76,11 @@
     "total_volume_kg": "Sum of weight x reps across all working sets. Excludes ramp-up and warm-up sets and bodyweight exercises.",
     "distinct_equipment_types_logged": "Equipment types (from the strength catalogue) of exercises she has logged at least one working set of.",
     "distinct_exercises_logged": "Different exercise slugs she has logged at least one working set of.",
-    "baseline_note": "Machines she ticked as 'used before' in onboarding count towards Gym unlocked progress but don't award first-time badges for them."
+    "baseline_note": "Machines she ticked as 'used before' in onboarding count towards Gym unlocked progress but don't award first-time badges for them.",
+    "early_sessions": "Training sessions she finished before 8am (her phone's local time).",
+    "evening_sessions": "Training sessions she finished at or after 8pm (her phone's local time).",
+    "first_of_month_sessions": "Training sessions dated the 1st of a month.",
+    "new_exercises_after_4_weeks": "Exercises she logged for the first time at least 28 days after her first training session."
   },
   "achievements": [
     {
@@ -186,6 +191,66 @@
       "icon": "target",
       "repeatable": true,
       "show_progress": false,
+      "tier": null,
+      "threshold": null,
+      "progress_unit": null
+    },
+    {
+      "id": "early-start",
+      "family": "first_times",
+      "name": "Early start",
+      "how_to_earn": "Finish a session before 8am.",
+      "celebration": "Done before 8am. The rest of the day is yours.",
+      "rule": "early_sessions >= 1",
+      "icon": "sunrise",
+      "repeatable": false,
+      "show_progress": false,
+      "hidden": true,
+      "tier": null,
+      "threshold": null,
+      "progress_unit": null
+    },
+    {
+      "id": "evening-session",
+      "family": "first_times",
+      "name": "End-of-day session",
+      "how_to_earn": "Finish a session after 8pm.",
+      "celebration": "A session at the end of a long day. That takes something.",
+      "rule": "evening_sessions >= 1",
+      "icon": "moon",
+      "repeatable": false,
+      "show_progress": false,
+      "hidden": true,
+      "tier": null,
+      "threshold": null,
+      "progress_unit": null
+    },
+    {
+      "id": "fresh-start",
+      "family": "first_times",
+      "name": "Fresh start",
+      "how_to_earn": "Train on the 1st of a month.",
+      "celebration": "New month, first session done. Good start.",
+      "rule": "first_of_month_sessions >= 1",
+      "icon": "calendar",
+      "repeatable": false,
+      "show_progress": false,
+      "hidden": true,
+      "tier": null,
+      "threshold": null,
+      "progress_unit": null
+    },
+    {
+      "id": "still-exploring",
+      "family": "first_times",
+      "name": "Still exploring",
+      "how_to_earn": "Try a new exercise after your first 4 weeks.",
+      "celebration": "Four weeks in and still trying new things. That's how the gym becomes yours.",
+      "rule": "new_exercises_after_4_weeks >= 1",
+      "icon": "compass",
+      "repeatable": false,
+      "show_progress": false,
+      "hidden": true,
       "tier": null,
       "threshold": null,
       "progress_unit": null

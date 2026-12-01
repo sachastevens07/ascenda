@@ -12,6 +12,7 @@ import { Vibration } from 'react-native';
 
 import { isFeatureEnabled } from '@/config/features';
 import { useAuth } from '@/lib/auth';
+import { restOverTap } from '@/lib/haptics';
 import { cardioSession } from '@/lib/cardio';
 import { getQuizAnswers, useProfile } from '@/lib/profile';
 import { cancelRestOver, scheduleRestOver } from '@/lib/restTimer';
@@ -138,7 +139,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     if (restEndsAt === null) return;
     const timer = setInterval(() => {
       if (Date.now() >= restEndsAt) {
-        Vibration.vibrate([0, 300, 200, 300]);
+        if (!restOverTap()) Vibration.vibrate([0, 300, 200, 300]);
         notificationId.current = null;
         setRestEndsAt(null);
       }

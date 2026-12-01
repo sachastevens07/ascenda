@@ -11,7 +11,6 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
-  Vibration,
   View,
 } from 'react-native';
 import { afterMenusClosed } from '@/lib/menuQueue';
@@ -46,12 +45,11 @@ import {
   SetTableHeader,
   TextButton,
   measureAnchor,
-  openRecipe,
   type AnchorHandle,
   type AnchorRect,
 } from '@/components/ui';
 import { useTheme } from '@/constants/theme';
-import { collectSessionWins } from '@/lib/activityStats';
+import { collectSessionWins, type SessionWin } from '@/lib/activityStats';
 import { trackCheckinShown, trackLighterSessionChosen } from '@/lib/analytics';
 import { CHECKIN, shouldShowCheckin, type CheckinAdjustmentId } from '@/lib/checkin';
 import { isDateOnLoggedPeriod } from '@/lib/periodLog';
@@ -71,7 +69,7 @@ import { contentDayFor, contentRoutine } from '@/lib/contentRoutines';
 import { finisherForDay } from '@/lib/completeWeek';
 import { fillBlockTargetsFromSession } from '@/lib/blocks';
 import { recordCheckpointIfNeeded } from '@/lib/checkpoints';
-import { aiCopy, fillCopy, foodCopy, loggerCopy, machineCopy, weekRingCopy, welcomeBackCopy } from '@/lib/copy';
+import { aiCopy, fillCopy, loggerCopy, machineCopy, sessionCompleteCopy, weekRingCopy, welcomeBackCopy } from '@/lib/copy';
 import { pickFuelSuggestion } from '@/lib/foodSuggestions';
 import {
   DEFAULT_SLOT,
@@ -93,7 +91,7 @@ import {
   saveExerciseRestPref,
 } from '@/lib/exercisePrefs';
 import { markPlannerDateDone } from '@/lib/planner';
-import { maybeAskSessionReminders, syncPlannerReminders } from '@/lib/reminders';
+import { syncPlannerReminders } from '@/lib/reminders';
 import { getQuizAnswers, useProfile } from '@/lib/profile';
 import {
   SLOT_EXERCISE_COLUMNS,
@@ -115,6 +113,8 @@ import {
   getDefaultRestSeconds,
 } from '@/lib/restTimer';
 import { useWeightUnit } from '@/lib/units';
+import { selectionTap, setTickTap, successTap } from '@/lib/haptics';
+import { orderSessionWins, putSessionSummary } from '@/lib/sessionSummary';
 import {
   daysInWeek,
   fetchActiveEnrolment,
@@ -134,7 +134,6 @@ import {
   describeSetSaveError,
   consecutiveHarderOnRoutineDay,
   markSessionLighter,
-  saveSessionFeel,
   saveSessionSwaps,
   saveSet,
   updateSessionRoutineDay,
@@ -157,7 +156,6 @@ import {
   displaySetLabel,
   entrySetType,
   formatClock,
-  formatDuration,
   formatPreviousSet,
   formatWeightInput,
   getNextSet,
@@ -447,7 +445,7 @@ export default function SessionScreen() {
 
   useEffect(() => {
     if (!pbGlowKey) return;
-    const timer = setTimeout(() => setPbGlowKey(null), 1400);
+    const timer = setTimeout(() => setPbGlowKey(null), 2600);
     return () => clearTimeout(timer);
   }, [pbGlowKey]);
 
@@ -776,7 +774,9 @@ export default function SessionScreen() {
       )[key];
       if (guessed && guessed.length > 0) {
         setPbGlowKey(key);
-        Vibration.vibrate(40);
+        successTap();
+      } else {
+        setTickTap();
       }
     }
     persistSet(item, setNumber, next).catch((error) => {
@@ -1269,7 +1269,7 @@ export default function SessionScreen() {
     dragDy.setValue(0);
     setDragFrom(index);
     setDragOver(index);
-    Vibration.vibrate(12);
+    selectionTap();
   }
 
   function moveExerciseDrag(dy: number) {
@@ -1476,72 +1476,57 @@ export default function SessionScreen() {
             reps: parseReps(entry.reps) ?? 0,
           }));
       }
-      const wins = collectSessionWins({
+      const records = getSetRecords(day, entries, bests);
+      const recordExerciseIds = new Set(
+        day.exercises
+          .filter((item) =>
+            allSetNumbers(item).some((setNumber) => records[setKey(item.exercise.id, setNumber)])
+          )
+          .map((item) => item.exercise.id)
+      );
+      const wins: SessionWin[] = collectSessionWins({
         exercises: day.exercises.map((item) => item.exercise),
         ticked,
         previous,
         bests,
+        recordExerciseIds,
       });
-      if (checkpointLines.length > 0) wins.unshift(...checkpointLines.slice(0, 2));
-      if (finishedRoutine) wins.unshift('You finished the routine.');
+      for (const line of checkpointLines.slice(0, 2)) wins.push({ kind: 'checkpoint', text: line });
+      if (finishedRoutine) {
+        wins.push({
+          kind: 'routine',
+          text: routine?.name
+            ? fillCopy(sessionCompleteCopy.win_templates.routine, { routine_name: routine.name })
+            : sessionCompleteCopy.title_routine,
+        });
+      }
       const welcomeBackDone = await consumeWelcomeBackSession(id);
       if (welcomeBackDone) {
         await recordWelcomeBackCompleted(session?.date ?? new Date().toISOString().slice(0, 10));
-        wins.unshift(welcomeBackCopy.complete_title);
       }
-      const trained =
-        durationSeconds === undefined ? '' : `You trained for ${formatDuration(durationSeconds)}.`;
       const fuel = pickFuelSuggestion({
         moment: 'after',
         sessionType: session?.type ?? 'strength',
         dayName: day.name,
         reminderTime: null,
       });
-      const fuelLine = fuel ? `${fuel.copy}\n${fuel.recipe.title}` : '';
-      const body = welcomeBackDone
-        ? [welcomeBackCopy.complete_body, trained, fuelLine].filter(Boolean).join('\n')
-        : [...wins.slice(0, 3), trained, fuelLine].filter(Boolean).join('\n') ||
-          'Nice work. That’s another one done.';
 
-      const leave = () => {
-        end();
-        if (finishedRoutine && enrolmentId) {
-          router.replace({ pathname: '/routines/complete', params: { enrolmentId } } as Href);
-          return;
-        }
-        router.back();
-        showDialog(
-          welcomeBackDone ? welcomeBackCopy.complete_title : 'Session saved',
-          body,
-          fuel
-            ? [
-                { text: foodCopy.see_recipe, onPress: () => openRecipe(fuel.recipe.slug) },
-                { text: 'OK', style: 'cancel' },
-              ]
-            : undefined
-        );
-        void maybeAskSessionReminders();
-        void syncPlannerReminders();
-      };
-
-      if (CHECKIN.feelTitle && CHECKIN.feelOptions.length > 0) {
-        showDialog(
-          CHECKIN.feelTitle,
-          CHECKIN.feelHelper,
-          [
-            ...CHECKIN.feelOptions.map((option) => ({
-              text: option.label,
-              onPress: () => {
-                void saveSessionFeel(id, option.id).catch(() => {});
-                leave();
-              },
-            })),
-            { text: CHECKIN.feelSkip, style: 'cancel' as const, onPress: leave },
-          ]
-        );
-        return;
-      }
-      leave();
+      putSessionSummary({
+        sessionId: id,
+        dayName: day.name,
+        title: welcomeBackDone ? welcomeBackCopy.complete_title : sessionCompleteCopy.title,
+        subtitle: welcomeBackDone ? welcomeBackCopy.complete_body : null,
+        durationSeconds: durationSeconds ?? null,
+        sets: doneSets,
+        volumeKg,
+        wins: orderSessionWins(wins),
+        fuel: fuel ? { copy: fuel.copy, recipeSlug: fuel.recipe.slug, recipeTitle: fuel.recipe.title } : null,
+        askFeel: Boolean(CHECKIN.feelTitle && CHECKIN.feelOptions.length > 0),
+        finishedEnrolmentId: finishedRoutine && enrolmentId ? enrolmentId : null,
+      });
+      end();
+      void syncPlannerReminders();
+      router.replace({ pathname: '/session-complete/[id]', params: { id } } as Href);
     } catch {
       setIsFinishing(false);
       showDialog('Couldn’t finish the session', 'Check your connection and try again.');
