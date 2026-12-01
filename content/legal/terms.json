@@ -3,13 +3,13 @@
   "_loader_notes": [
     "In-app Terms of use (Profile, About, Terms; paywall footer). Bundled, not written to Supabase. Source of truth for the website version too.",
     "Placeholders filled by src/lib/legal.ts: {operator} {address} {email} {updated}.",
-    "Before launch: replace operator.address (still a placeholder) with the real business address, then have a solicitor check the whole text (especially subscriptions for 16 and 17-year-olds, liability and the DMCC Act subscription rules). Plain English, UK spelling, no em dashes."
+    "Business address (virtual office) set 1 December 2026. Before launch: have a solicitor check the whole text (especially subscriptions for 16 and 17-year-olds, liability and the DMCC Act subscription rules). Plain English, UK spelling, no em dashes."
   ],
   "operator": {
     "name": "Alexander Michail Stevens, trading as Evoluma",
-    "address": "Placeholder address, Mayfair, London W1 (to be updated before launch)"
+    "address": "4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB"
   },
-  "updated": "29 November 2026",
+  "updated": "1 December 2026",
   "title": "Terms of use",
   "sections": [
     {

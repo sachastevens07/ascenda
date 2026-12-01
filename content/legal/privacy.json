@@ -6,7 +6,7 @@
     "Keep this in step with the code: every new table, third party or use of data needs a line here. Plain English, UK spelling, no em dashes.",
     "Before launch: fill the operator name and address in terms.json, register with the ICO (data protection fee), turn on 'Discard client IP data' in PostHog, and have a solicitor check the text, the legal bases and the international transfer wording."
   ],
-  "updated": "29 November 2026",
+  "updated": "1 December 2026",
   "title": "Privacy policy",
   "sections": [
     {

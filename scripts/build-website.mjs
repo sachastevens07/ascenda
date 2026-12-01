@@ -19,6 +19,7 @@ const legalTs = readFileSync(join(root, 'src/lib/legal.ts'), 'utf8');
 const email = (legalTs.match(/CONTACT_EMAIL = '([^']+)'/) || [])[1] || 'hello@evoluma.app';
 const year = new Date().getFullYear();
 const operatorName = terms.operator.name;
+const operatorAddress = terms.operator.address;
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -119,7 +120,7 @@ ${body}
     </div>
     <nav aria-label="App"><b>Evoluma</b>${navLink('index.html#features', 'Features')}${navLink('index.html#pricing', 'Pricing')}${navLink('support.html', 'Support')}</nav>
     <nav aria-label="Legal"><b>Legal</b>${navLink('privacy.html', 'Privacy policy')}${navLink('terms.html', 'Terms of use')}<a href="mailto:${email}">${email}</a></nav>
-    <div class="legal"><span>&copy; ${year} ${esc(operatorName)}</span><span>Photos are illustrative and do not show real Evoluma members.</span></div>
+    <div class="legal"><span>&copy; ${year} ${esc(operatorName)}, ${esc(operatorAddress)}</span><span>Photos are illustrative and do not show real Evoluma members.</span></div>
   </div>
 </footer>
 <script>
@@ -340,6 +341,7 @@ const support = page({
     </section>
     <section id="contact"><h2>Contact us</h2>
       <p>Email <a href="mailto:${email}">${email}</a> and we'll reply as soon as we can. If it's about your account, send it from the email address you use for Evoluma.</p>
+      <p>Or write to us: Evoluma, ${esc(operatorAddress)}.</p>
       <p>Read our <a href="privacy.html">privacy policy</a> and <a href="terms.html">terms of use</a>.</p>
     </section>
   </article>
