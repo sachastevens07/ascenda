@@ -1,19 +1,23 @@
 {
   "_notes": [
     "App Store screenshots, 6.9-inch iPhone (1320 x 2868). Built by: node scripts/build-screenshots.mjs",
-    "Put each raw iPhone screenshot in store-assets/raw/ with the file name below (PNG or JPG, straight from the phone, light theme). Missing ones show a grey placeholder.",
-    "Words between asterisks show in coral italic. Keep captions to 2 to 6 words; they are read in search results and appear to count for search. Mirrors the storyboard in content/app-store/listing.md."
+    "Raw iPhone screenshots go in store-assets/raw/ (light theme, straight from the phone; full size is sharpest). The Dynamic Island is drawn on by the script.",
+    "type cover: a grid of photos from store-assets/photos/ (the app's own generated cast, never real-user claims). Apple wants screenshots to show the app, so keep the cover to one and keep the app icon on it.",
+    "Words between asterisks show in coral italic. Captions are 2 to 6 words and use search words; Apple appears to read them for search.",
+    "Never add ratings, user counts, percentages of users or awards until they are real (DMCC Act)."
   ],
   "shots": [
-    { "raw": "01-plan.png", "caption": "Your gym plan, *made for you*", "sub": "Answer a few questions. Get a plan that fits your week.", "theme": "brand" },
-    { "raw": "02-guide.png", "caption": "A guide for every *gym machine*", "sub": "Where it is, how to set it up, what to do if it's taken" },
-    { "raw": "03-logger.png", "caption": "Log your workout *in seconds*", "sub": "Last time's weights are filled in for you" },
-    { "raw": "04-progress.png", "caption": "Watch your *strength grow*", "sub": "Personal bests and start vs now" },
-    { "raw": "05-planner.png", "caption": "Your week, *planned*", "sub": "Know what's next, every day" },
-    { "raw": "06-coach.png", "caption": "Machine taken? *Ask Coach*", "sub": "It reworks today's session in seconds", "theme": "brand" },
-    { "raw": "07-routines.png", "caption": "Strength plans for *every goal*", "sub": "From your first week to your first barbell" },
-    { "raw": "08-awards.png", "caption": "Celebrate *every first*", "sub": "First machine, first PB, first full week" },
-    { "raw": "09-cardio.png", "caption": "Cardio, *step by step*", "sub": "Settings to aim for on every machine" },
-    { "raw": "10-food.png", "caption": "Food that *fuels your training*", "sub": "Recipes for training days, no calorie counting" }
+    { "type": "cover", "caption": "Feel at home *in the gym*", "sub": "Gym workouts and strength plans for women", "photos": ["walk.jpg", "barbell.jpg", "rower.jpg", "legpress.jpg"] },
+    { "raw": "home.png", "caption": "Your gym plan, *made for you*", "sub": "Today's session, ready when you are" },
+    { "raw": "logger.png", "caption": "Log your workout *in seconds*", "sub": "Sets, reps and a rest timer in one place" },
+    { "raw": "routine.png", "caption": "Strength plans *for beginners*", "sub": "Start with dumbbells, finish on the barbell" },
+    { "raw": "coach.png", "caption": "Machine taken? *Ask Coach*", "sub": "It reworks today's session for you", "theme": "brand" },
+    { "raw": "train.png", "caption": "Plans for *every goal*", "sub": "Glutes, upper body, full body and more" }
+  ],
+  "waiting_for": [
+    "guide.png: an exercise screen (for example Leg press) with the demo, If it's taken and setup steps. Caption: A guide for every *gym machine*",
+    "plan.png: the plan reveal at the end of onboarding",
+    "progress.png: Activity, Progress with personal bests",
+    "logger.png again with a weight in Previous (log one session first, then start the same day)"
   ]
 }
