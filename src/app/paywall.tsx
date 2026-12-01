@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -206,6 +206,13 @@ function PaywallScreenContent() {
     : null;
   const annualSaving = getAnnualSaving(packages);
   const showTrialCta = Boolean(trialDays && selected?.packageType === 'ANNUAL');
+  // The timeline stays in place for both plans (faded on monthly) so the page doesn't jump.
+  const annualPackage = packages.find((item) => item.packageType === 'ANNUAL') ?? null;
+  const annualTrialDays = annualPackage
+    ? showFriendTrial
+      ? FRIEND_TRIAL_DAYS
+      : trialDaysFor(annualPackage.product)
+    : null;
 
   async function handleSubscribe() {
     if (!selected) return;
@@ -378,7 +385,9 @@ function PaywallScreenContent() {
             </View>
           ) : (
             <>
-              {showTrialCta && trialDays ? <TrialTimeline trialDays={trialDays} /> : null}
+              {annualTrialDays ? (
+                <TrialTimeline trialDays={annualTrialDays} inactive={!showTrialCta} />
+              ) : null}
               <View style={styles.plans}>
                 {ordered.map((item) => {
                   const isSelected = item.identifier === selectedId;
@@ -551,8 +560,14 @@ function pickBenefits(focus: string[]): { icon: string; title: string; body: str
 }
 
 /** Honest trial timeline: today, the reminder, the day billing starts. */
-function TrialTimeline({ trialDays }: { trialDays: number }) {
+function TrialTimeline({ trialDays, inactive = false }: { trialDays: number; inactive?: boolean }) {
   const { colours, radius } = useTheme();
+  // Faded, not removed, when the monthly plan (no trial) is selected.
+  const dim = useSharedValue(inactive ? 1 : 0);
+  useEffect(() => {
+    dim.value = withTiming(inactive ? 1 : 0, { duration: 200 });
+  }, [inactive, dim]);
+  const stepsStyle = useAnimatedStyle(() => ({ opacity: 1 - dim.value * 0.65 }));
   const reminderDay = Math.max(1, trialDays - 2);
   const steps: { icon: BenefitIconName; title: string; body: string; strong?: boolean }[] = [
     { icon: 'lock-open', title: paywallScreenCopy.timeline_today_title, body: paywallScreenCopy.timeline_today_body, strong: true },
@@ -569,9 +584,10 @@ function TrialTimeline({ trialDays }: { trialDays: number }) {
   ];
   return (
     <View style={{ backgroundColor: colours.surface, borderRadius: radius.xl, padding: 16 }}>
-      <AppText variant="title3" style={{ color: colours.ink, marginBottom: 12 }}>
-        {paywallScreenCopy.timeline_title}
+      <AppText variant="title3" style={{ color: inactive ? colours.inkMuted : colours.ink, marginBottom: 12 }}>
+        {inactive ? paywallScreenCopy.timeline_title_inactive : paywallScreenCopy.timeline_title}
       </AppText>
+      <Animated.View style={stepsStyle} accessibilityElementsHidden={inactive} importantForAccessibility={inactive ? 'no-hide-descendants' : 'auto'}>
       {steps.map((step, index) => {
         const last = index === steps.length - 1;
         return (
@@ -601,6 +617,7 @@ function TrialTimeline({ trialDays }: { trialDays: number }) {
           </View>
         );
       })}
+      </Animated.View>
     </View>
   );
 }

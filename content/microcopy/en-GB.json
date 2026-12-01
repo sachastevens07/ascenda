@@ -429,6 +429,7 @@
         "food"
       ],
       "timeline_title": "How your free trial works",
+      "timeline_title_inactive": "The free trial comes with the annual plan",
       "timeline_today_title": "Today",
       "timeline_today_body": "Full access to your plan, guides and Coach.",
       "timeline_reminder_title": "Day {reminder_day}",

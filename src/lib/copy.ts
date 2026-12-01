@@ -107,6 +107,7 @@ export const paywallScreenCopy = {
   headline_personal_lead: paywall.headline_personal_lead,
   headline_personal_accent: paywall.headline_personal_accent,
   timeline_title: paywall.timeline_title,
+  timeline_title_inactive: paywall.timeline_title_inactive,
   timeline_today_title: paywall.timeline_today_title,
   timeline_today_body: paywall.timeline_today_body,
   timeline_reminder_title: paywall.timeline_reminder_title,
