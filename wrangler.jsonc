@@ -2,11 +2,16 @@
 // The site itself lives in website/ (see website/README.md); website/wrangler.jsonc is the same
 // config for when the project's root directory is set to `website`. Keep the two names in step.
 // This file is only for Cloudflare: the Expo app and EAS builds ignore it.
+// website/_worker.js handles invite links (/r/CODE) and Apple's app-site-association file;
+// every other address is a static file from website/.
 {
   "name": "evoluma",
   "compatibility_date": "2026-11-30",
+  "main": "./website/_worker.js",
   "assets": {
     "directory": "./website",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/r/*", "/.well-known/*", "/apple-app-site-association"]
   }
 }

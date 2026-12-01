@@ -203,3 +203,10 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px
   .js .rv,.js .pic.rv img{opacity:1;transform:none;transition:none}
   .hero h1,.hero .eyebrow,.hero .photo>img,.bar i{animation:none}
 }
+
+/* Refer a friend invite page (/r/CODE) */
+.invite-code{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:24px 0;padding:18px 22px;border-radius:18px;background:var(--plum-soft);color:var(--plum)}
+.invite-code span{font:600 13px var(--sans);letter-spacing:.04em;text-transform:uppercase}
+.invite-code strong{font:700 30px var(--sans);letter-spacing:.12em}
+.invite-steps{padding-left:22px;margin:0 0 20px}
+.invite-steps li{margin-bottom:8px}

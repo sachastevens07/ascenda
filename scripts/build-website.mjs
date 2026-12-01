@@ -1,6 +1,6 @@
 // Builds the public website in website/ from the app's own content.
 //   npm run website:build
-// Pages: index.html (front page), privacy.html, terms.html, support.html.
+// Pages: index.html (front page), privacy.html, terms.html, support.html, invite.html (served at /r/CODE by _worker.js).
 // The legal pages come from content/legal/*.json, the same text the app shows, so they never drift apart.
 // Settings (App Store link, prices) live in website/site.config.json. No libraries, no tracking, no cookies.
 
@@ -15,6 +15,7 @@ const readJson = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const terms = readJson('content/legal/terms.json');
 const privacy = readJson('content/legal/privacy.json');
 const site = readJson('website/site.config.json');
+const offers = readJson('content/referrals/offers.json');
 const legalTs = readFileSync(join(root, 'src/lib/legal.ts'), 'utf8');
 const email = (legalTs.match(/CONTACT_EMAIL = '([^']+)'/) || [])[1] || 'hello@evoluma.app';
 const year = new Date().getFullYear();
@@ -348,10 +349,52 @@ const support = page({
 </div></div>`,
 });
 
+// Refer a friend (X6). _worker.js serves this page at evoluma.app/r/CODE; the code is read from the address.
+const friendOfferUrl =
+  offers.friend_offer_live && offers.apple_offer_code && offers.apple_app_id
+    ? `https://apps.apple.com/redeem?ctx=offercodes&id=${encodeURIComponent(offers.apple_app_id)}&code=${encodeURIComponent(offers.apple_offer_code)}`
+    : null;
+const invite = page({
+  file: 'invite.html',
+  title: "You're invited to Evoluma",
+  description: 'A friend has invited you to Evoluma: strength training for women, made less intimidating.',
+  body: `<div class="doc"><div class="wrap" style="display:block;max-width:640px">
+  <h1>You're invited to Evoluma</h1>
+  <p class="meta">A friend thinks you'd like it: strength training for women, made less intimidating. A weekly plan, a guide for every machine and a logger that suggests your next weights.</p>
+  <div class="invite-code" id="invite-code" hidden>
+    <span>Your invite code</span>
+    <strong id="invite-code-value"></strong>
+  </div>
+  <ol class="invite-steps">
+    <li>Download Evoluma from the App Store.</li>
+    <li>Answer a few questions and save your plan.</li>
+    <li>On the plans screen, tap <b>Have an invite code?</b> and type the code${friendOfferUrl ? '' : ', so your friend gets her reward when you subscribe'}.</li>
+  </ol>
+  <p class="cta-row">${storeButton()}</p>
+  ${
+    friendOfferUrl
+      ? `<p>Your invite also gets you ${offers.friend_trial_days} days free on the annual plan instead of 7. <a href="${esc(friendOfferUrl)}" rel="noopener">Claim ${offers.friend_trial_days} days free</a> (Apple asks you to install the app first if you haven't).</p>`
+      : ''
+  }
+  <p class="meta">Evoluma is for people aged 16 and over. Read our <a href="privacy.html">privacy policy</a> and <a href="terms.html">terms of use</a>.</p>
+</div></div>
+<script>
+(function () {
+  var m = location.pathname.match(/^\/r\/([A-Za-z0-9]{4,12})\/?$/);
+  if (!m) return;
+  document.getElementById('invite-code-value').textContent = m[1].toUpperCase();
+  document.getElementById('invite-code').hidden = false;
+})();
+</script>`,
+})
+  // Served at /r/CODE, so relative links (styles, images, pages) must resolve from the root.
+  .replace('<head>', '<head>\n<base href="/">\n<meta name="robots" content="noindex">');
+
 writeFileSync(join(out, 'index.html'), index);
 writeFileSync(join(out, 'privacy.html'), legalPage({ file: 'privacy.html', doc: privacy }));
 writeFileSync(join(out, 'terms.html'), legalPage({ file: 'terms.html', doc: terms }));
 writeFileSync(join(out, 'support.html'), support);
+writeFileSync(join(out, 'invite.html'), invite);
 writeFileSync(
   join(out, '404.html'),
   page({
@@ -372,4 +415,4 @@ writeFileSync(
     .join('\n')}\n</urlset>\n`,
 );
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.site_url}/sitemap.xml\n`);
-console.log('Built website/: index.html, privacy.html, terms.html, support.html');
+console.log('Built website/: index.html, privacy.html, terms.html, support.html, invite.html');

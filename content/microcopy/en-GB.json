@@ -326,10 +326,27 @@
         "plan_monthly": "monthly",
         "included_title": "What's included",
         "included": [
-          { "icon": "calendar-outline", "title": "Your plan, week by week", "body_with_plan": "{routine_name}, with every session planned for you.", "body": "Every session planned for you, on the days you chose." },
-          { "icon": "map-outline", "title": "A guide for every exercise", "body": "Where to find it, how to set it up, and a swap if it's taken." },
-          { "icon": "chatbubble-ellipses-outline", "title": "Evoluma Coach", "body": "Ask anything about your training, or rework today's session." },
-          { "icon": "restaurant-outline", "title": "Food that fuels you", "body": "Recipes for training days. No calorie counting." }
+          {
+            "icon": "calendar-outline",
+            "title": "Your plan, week by week",
+            "body_with_plan": "{routine_name}, with every session planned for you.",
+            "body": "Every session planned for you, on the days you chose."
+          },
+          {
+            "icon": "map-outline",
+            "title": "A guide for every exercise",
+            "body": "Where to find it, how to set it up, and a swap if it's taken."
+          },
+          {
+            "icon": "chatbubble-ellipses-outline",
+            "title": "Evoluma Coach",
+            "body": "Ask anything about your training, or rework today's session."
+          },
+          {
+            "icon": "restaurant-outline",
+            "title": "Food that fuels you",
+            "body": "Recipes for training days. No calorie counting."
+          }
         ],
         "cancel_title": "Cancel anytime",
         "cancel_body": "Open Settings on your iPhone, tap your name, then Subscriptions. Or go to Profile, then Manage subscription, in Evoluma.",
@@ -927,7 +944,31 @@
         "When she subscribes, you get {extend_days} days free."
       ],
       "code_hint": "Or she can type your code when she signs up.",
-      "copied_body": "Your code is copied. Paste it into a message to a friend."
+      "copied_body": "Your code is copied. Paste it into a message to a friend.",
+      "enter_code_link": "Have an invite code?",
+      "enter_code_placeholder": "Invite code",
+      "enter_code_apply": "Apply",
+      "enter_code_saved": "Invite code added. Thanks for joining a friend on Evoluma.",
+      "not_new": "Invite codes are for people who are new to Evoluma.",
+      "enter_code_error": "We couldn't check that code. Please try again.",
+      "without_friend_offer": {
+        "_note": "Used while friend_offer_live is false in content/referrals/offers.json: the friend gets the normal free trial, so no 14-day promise.",
+        "banner_body": "When a friend starts a paid plan with your invite, you get {extend_days} days free.",
+        "banner_subtitle": "Share Evoluma with a friend",
+        "screen_body": "You get {extend_days} days free when a friend starts a paid plan with your invite, up to 2 times a year.",
+        "screen_headline_short": "Share Evoluma.\nGet {extend_days} days free.",
+        "share_message": "I've been using Evoluma to train at the gym and I think you'd like it. Here's my invite, with code {code}: {link}",
+        "how_it_works": [
+          "Share your link with a friend who is new to Evoluma.",
+          "She starts with the free trial, like everyone.",
+          "When she starts a paid plan, you get {extend_days} days free, up to 2 times a year."
+        ],
+        "steps": [
+          "Share your link with a friend who's new to Evoluma.",
+          "She starts with the free trial and adds your code when she joins.",
+          "When she subscribes, you get {extend_days} days free."
+        ]
+      }
     },
     "challenges": {
       "join": "Join challenge",

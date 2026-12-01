@@ -1,11 +1,15 @@
 // Cloudflare config for the public website. Used when the site is a Cloudflare Worker
 // (Workers & Pages, "Workers" flow), whose deploy step runs `npx wrangler deploy` from this folder.
 // "name" must match the name of the Worker in the Cloudflare dashboard.
+// _worker.js handles invite links (/r/CODE) and Apple's app-site-association file.
 {
   "name": "evoluma",
   "compatibility_date": "2026-11-30",
+  "main": "./_worker.js",
   "assets": {
     "directory": ".",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/r/*", "/.well-known/*", "/apple-app-site-association"]
   }
 }

@@ -4,7 +4,6 @@
  * Apple Offer Code FRIEND14 on the annual plan. Rewards are applied by the
  * RevenueCat webhook, not from the app.
  */
-import * as Linking from 'expo-linking';
 import { router, type Href } from 'expo-router';
 import { Platform, Share } from 'react-native';
 
@@ -42,6 +41,9 @@ export const MAX_REWARDS_PER_YEAR = num(offers.max_rewards_per_year, 2);
 export const APPLE_OFFER_CODE = text(offers.apple_offer_code, 'FRIEND14').toUpperCase();
 export const EXTEND_DAYS = num(offers.extend_days, 30);
 export const INVITE_PATH = text(offers.invite_path, 'r');
+/** False until FRIEND14 exists in App Store Connect (Apple only allows it after approval). */
+export const FRIEND_OFFER_LIVE = offers.friend_offer_live === true;
+const INVITE_URL_BASE = text(offers.invite_url_base, 'https://evoluma.app/r/');
 
 export function referralOfferVars(): Record<string, string | number> {
   return {
@@ -83,8 +85,12 @@ export function parseReferralCode(raw: string | string[] | undefined | null): st
   return trimmed;
 }
 
+/**
+ * A web link, so it works for a friend without the app: evoluma.app/r/CODE opens Evoluma if it's
+ * installed (Associated Domains) and otherwise shows the website's invite page with the code.
+ */
 export function inviteLinkForCode(code: string): string {
-  return Linking.createURL(`${INVITE_PATH}/${code}`);
+  return `${INVITE_URL_BASE}${code}`;
 }
 
 export function openRefer(): void {
@@ -98,6 +104,7 @@ export async function captureInviteCode(code: string): Promise<void> {
 }
 
 export async function hasReferralOffer(): Promise<boolean> {
+  if (!FRIEND_OFFER_LIVE) return false;
   const pending = parseReferralCode((await AsyncStorage.getItem(PENDING_CODE_KEY)) ?? undefined);
   if (pending) return true;
   try {
@@ -196,9 +203,9 @@ export async function claimPendingReferral(): Promise<ReferralStatus | null> {
       await AsyncStorage.removeItem(PENDING_CODE_KEY);
       return null;
     }
-    if (/unknown_code|P0002/i.test(message)) {
+    if (/unknown_code|P0002|not_new|P0003|already_claimed|P0004/i.test(message)) {
       await AsyncStorage.removeItem(PENDING_CODE_KEY);
-      return null;
+      return fetchMyClaimedStatus();
     }
     return fetchMyClaimedStatus();
   }
@@ -207,6 +214,32 @@ export async function claimPendingReferral(): Promise<ReferralStatus | null> {
   const row = Array.isArray(data) ? data[0] : data;
   const status = (row as { status?: string } | null)?.status;
   return status && STATUSES.has(status as ReferralStatus) ? (status as ReferralStatus) : 'invited';
+}
+
+export type ApplyInviteResult = 'saved' | 'own_code' | 'unknown_code' | 'not_new' | 'already_claimed' | 'error';
+
+/** "Have an invite code?" on the paywall: a friend who installed from the App Store types the code. */
+export async function applyInviteCode(raw: string): Promise<ApplyInviteResult> {
+  const code = parseReferralCode(raw);
+  if (!code) return 'unknown_code';
+  const own = await ensureMyReferralCode();
+  if (own && own === code) return 'own_code';
+  const { error } = await supabase.rpc('claim_referral', { p_code: code });
+  if (!error) {
+    await AsyncStorage.removeItem(PENDING_CODE_KEY);
+    return 'saved';
+  }
+  const message = `${error.message ?? ''} ${error.code ?? ''}`;
+  if (/own_code|P0001/i.test(message)) return 'own_code';
+  if (/unknown_code|P0002/i.test(message)) return 'unknown_code';
+  if (/not_new|P0003/i.test(message)) return 'not_new';
+  if (/already_claimed|P0004/i.test(message)) return 'already_claimed';
+  return 'error';
+}
+
+/** True once this account has an invite linked, so the paywall can hide the code field. */
+export async function hasUsedInvite(): Promise<boolean> {
+  return (await fetchMyClaimedStatus()) !== null;
 }
 
 async function fetchMyClaimedStatus(): Promise<ReferralStatus | null> {

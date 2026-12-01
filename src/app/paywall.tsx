@@ -17,6 +17,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DialogHost, showDialog } from '@/components/Dialog';
+import { InviteCodeEntry } from '@/components/InviteCodeEntry';
 import { AppText, HeroImage, IconButton, PrimaryButton } from '@/components/ui';
 import { fonts } from '@/constants/fonts';
 import { useTheme } from '@/constants/theme';
@@ -471,6 +472,14 @@ function PaywallScreenContent() {
               ) : null}
             </>
           )}
+
+          {isAvailable ? (
+            <InviteCodeEntry
+              onSaved={() => {
+                void hasReferralOffer().then(setReferred).catch(() => {});
+              }}
+            />
+          ) : null}
 
           {/* Two tidy rows of equal-width links, so nothing reflows when a label changes. */}
           <View style={styles.footer}>

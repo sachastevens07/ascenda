@@ -1,4 +1,5 @@
 import microcopy from '../../content/microcopy/en-GB.json';
+import referralOffers from '../../content/referrals/offers.json';
 
 import { isFeatureEnabled } from '@/config/features';
 
@@ -125,7 +126,14 @@ export const paywallScreenCopy = {
 
 export const lockedHomeCopy = microcopy.strings.locked_home;
 
-export const referCopy = microcopy.strings.refer;
+const referBase = microcopy.strings.refer;
+/**
+ * X6. While the friend's 14-day offer code isn't live in App Store Connect (friend_offer_live in
+ * content/referrals/offers.json), the copy promises only the normal trial (refer.without_friend_offer).
+ */
+export const referCopy: typeof referBase = (referralOffers as { friend_offer_live?: boolean }).friend_offer_live
+  ? referBase
+  : { ...referBase, ...(referBase.without_friend_offer as Partial<typeof referBase>) };
 
 /** Signed-out welcome carousel. Bundled from content/microcopy. */
 export const welcomeCopy = microcopy.strings.welcome;

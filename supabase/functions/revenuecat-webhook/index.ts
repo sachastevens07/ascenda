@@ -175,8 +175,9 @@ async function fetchSnapshot(userId: string): Promise<Snapshot | null> {
   }
 }
 
+/** Rewards in the last 12 months (rolling, as the terms say; Apple also allows 2 extensions a year). */
 async function rewardsThisYear(admin: Admin, referrerId: string): Promise<number> {
-  const start = `${new Date().getUTCFullYear()}-01-01T00:00:00.000Z`;
+  const start = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
   const { count, error } = await admin
     .from('referrals')
     .select('id', { count: 'exact', head: true })
