@@ -495,13 +495,15 @@ export default function OnboardingScreen() {
     );
   }
 
-  /** Screens that don't apply to her right now: unmatched previews, save_account once she has one, the paywall once subscribed. */
+  /** Screens that don't apply to her right now: unmatched previews, save_account once she has one, the paywall once subscribed, the ready screen without one. */
   function isSkipped(item: OnboardingScreen | undefined, delta: number): boolean {
     if (!item) return false;
     if (item.id === 'life_stage_consent') return !shouldShowLifeStageConsent(draft.life_stage_choice);
     if (item.skip_when_hidden && item.show_if && !evalCondition(item.show_if, ruleContextFromDraft(draft))) return true;
     if (item.type === 'save_account') return !isAnonymous || delta < 0;
     if (item.type === 'paywall') return delta < 0 || (!subscription.isLoading && subscription.isPro);
+    // "Start my first session" only makes sense with a subscription or trial.
+    if (item.type === 'ready') return !subscription.isPro;
     return false;
   }
 
@@ -822,8 +824,10 @@ export default function OnboardingScreen() {
       try {
         await acceptDisclaimer();
         setIsSaving(false);
-        // The ready screen (start your first session) follows when it's in the flow.
-        if (screens[index + 1]?.type === 'ready') {
+        // The ready screen (start your first session) follows only when she can start one. If she
+        // closed the paywall, "Start my first session" would just open the paywall again, so she
+        // goes to Home to look around instead (2 December 2026).
+        if (screens[index + 1]?.type === 'ready' && subscription.isPro) {
           move(1);
           return;
         }

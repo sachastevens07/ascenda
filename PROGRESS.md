@@ -812,3 +812,4 @@ Developer also has **Send a test trial-ending reminder** and **Send a test renew
   - Analytics: `email_verified`. Dev terminal shows `[email verify]` errors.
   - Paywall: dev-only `[paywall]` log per product showing the store's trial length and whether this Apple ID is still eligible.
   - **Manual steps, in this order:** (1) Supabase email templates "Confirm signup" and "Change email address" show `{{ .Token }}`; (2) ship a build with this code to every tester; (3) only then turn on Authentication → Sign In / Providers → Email → Confirm email. Older builds can't take a code, so switching it on first would leave their new accounts unconfirmed.
+- 2 Dec Onboarding: the "You're all set / Start my first session" screen only shows with an active subscription or trial. If she closed the paywall, accepting the safety disclaimer takes her straight to Home in browse mode, instead of a button that would just open the paywall again. Also skipped on resume (`isSkipped`).
