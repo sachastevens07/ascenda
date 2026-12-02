@@ -113,10 +113,7 @@ export default function SignInScreen() {
     try {
       await sendPasswordReset(trimmedEmail);
       track('password_reset_requested', {});
-      setMessage({
-        kind: 'info',
-        text: `If there's an Evoluma account for ${trimmedEmail}, we've sent a link to reset your password. Open it on this phone. If you signed up with Apple or Google, use that button instead.`,
-      });
+      router.push({ pathname: '/auth/reset', params: { email: trimmedEmail } } as Href);
     } catch (error) {
       // Shows Supabase's real reason in the dev server terminal (e.g. SMTP not set up, address not authorised).
       if (__DEV__) console.warn('[password reset] failed:', error instanceof Error ? error.message : error);

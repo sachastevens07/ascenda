@@ -58,6 +58,16 @@ export async function sendPasswordReset(email: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Signs her in with the code from the reset email (2 December 2026). Codes replace the
+ * reset link: links can't open the app from a computer, and the hand-over from the browser
+ * to the app was fragile. The Reset password email template must include {{ .Token }}.
+ */
+export async function verifyResetCode(email: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  if (error) throw error;
+}
+
 export function isAuthCallbackUrl(url: string): boolean {
   const params = paramsFromUrl(url);
   return Boolean(
