@@ -24,7 +24,7 @@ import { signInWithApple, type AppleResult } from '@/lib/appleAuth';
 import { checkPassword, IOS_PASSWORD_RULES, passwordCopy, passwordError } from '@/lib/passwordRules';
 import { signInWithGoogle } from '@/lib/googleAuth';
 import { track } from '@/lib/analytics';
-import { authRedirectUrl, isEmailNotConfirmed, sendPasswordReset } from '@/lib/emailAuth';
+import { authRedirectUrl, isEmailNotConfirmed } from '@/lib/emailAuth';
 import { supabase } from '@/lib/supabase';
 
 type Mode = 'welcome' | 'sign-in' | 'sign-up';
@@ -101,29 +101,10 @@ export default function SignInScreen() {
     setIsSubmitting(false);
   }
 
-  /** Emails a reset link. The message never says whether an account exists for that email. */
-  async function handleForgotPassword() {
+  /** Forgot password: three screens (email, code, new password), starting with her typed email if any. */
+  function handleForgotPassword() {
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setMessage({ kind: 'error', text: 'Type your email above, then tap Forgot password.' });
-      return;
-    }
-    setIsSubmitting(true);
-    setMessage(null);
-    try {
-      await sendPasswordReset(trimmedEmail);
-      track('password_reset_requested', {});
-      router.push({ pathname: '/auth/reset', params: { email: trimmedEmail } } as Href);
-    } catch (error) {
-      // Shows Supabase's real reason in the dev server terminal (e.g. SMTP not set up, address not authorised).
-      if (__DEV__) console.warn('[password reset] failed:', error instanceof Error ? error.message : error);
-      const text = error instanceof Error && /rate|seconds|too many/i.test(error.message)
-        ? 'Please wait a minute before asking for another email.'
-        : "We couldn't send the email just now. Please try again.";
-      setMessage({ kind: 'error', text });
-    } finally {
-      setIsSubmitting(false);
-    }
+    router.push({ pathname: '/auth/forgot', params: trimmedEmail ? { email: trimmedEmail } : {} } as Href);
   }
 
   /** Log in (or create an account) with Apple or Google. The layout routes her on once the session exists. */
@@ -311,7 +292,7 @@ export default function SignInScreen() {
             <PasswordChecklist password={password} email={email} />
           ) : (
             <Pressable
-              onPress={() => void handleForgotPassword()}
+              onPress={handleForgotPassword}
               disabled={isSubmitting}
               style={styles.forgot}
               accessibilityRole="button"

@@ -168,7 +168,7 @@ function RootNavigator() {
   const isOnboarded =
     getQuizAnswers(profile.profile) !== null && !!profile.profile?.age_confirmed_at;
   // Mid password reset (from the email link): never interrupt it with a gate or the paywall.
-  const resettingPassword = pathname === '/auth/reset';
+  const resettingPassword = pathname === '/auth/reset' || pathname === '/auth/forgot' || pathname === '/auth/code';
   const needsDisclaimerGate = !resettingPassword && isOnboarded && needsDisclaimerAcceptance(profile.profile);
 
   // Browse mode (25 November 2026): without a subscription she can look around the main tabs,
@@ -449,8 +449,10 @@ function RootNavigator() {
         <Stack.Protected guard={!session}>
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="check-inbox" />
-          <Stack.Screen name="auth" />
         </Stack.Protected>
+        {/* Email links and Forgot password sign her in part-way through, so these screens must not
+            disappear when the session appears (2 Dec 2026: that removed the reset screen mid-flow). */}
+        <Stack.Screen name="auth" />
       </Stack>
       {/* Covers a locked screen for the moment it takes to remove it, so nothing shows. */}
       {blockedContent ? (
