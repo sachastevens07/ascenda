@@ -8,7 +8,7 @@ import { colours } from '@/constants/theme';
 
 /**
  * One step of "Forgot password" (2 December 2026): email, then code, then new password,
- * each on its own screen with the same layout.
+ * each on its own screen with the same layout. Also used for the sign-up code screen.
  */
 export function AuthStep({
   step,
@@ -23,7 +23,8 @@ export function AuthStep({
   footer,
   onBack,
 }: {
-  step: number;
+  /** Leave out for a single screen (no "Step X of Y" or progress bar). */
+  step?: number;
   totalSteps?: number;
   title: string;
   body: string;
@@ -54,17 +55,21 @@ export function AuthStep({
           ) : (
             <View style={styles.back} />
           )}
-          <AppText variant="bodySm" style={styles.muted}>{`Step ${step} of ${totalSteps}`}</AppText>
+          {step ? <AppText variant="bodySm" style={styles.muted}>{`Step ${step} of ${totalSteps}`}</AppText> : null}
           <View style={styles.back} />
         </View>
-        <View style={styles.progress}>
-          {Array.from({ length: totalSteps }, (_, index) => (
-            <View
-              key={index}
-              style={[styles.progressBar, { backgroundColor: index < step ? colours.accent : colours.border }]}
-            />
-          ))}
-        </View>
+        {step ? (
+          <View style={styles.progress}>
+            {Array.from({ length: totalSteps }, (_, index) => (
+              <View
+                key={index}
+                style={[styles.progressBar, { backgroundColor: index < step ? colours.accent : colours.border }]}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.noProgress} />
+        )}
 
         <AppText variant="display" style={styles.title}>{title}</AppText>
         <AppText variant="body" style={styles.body}>{body}</AppText>
@@ -113,6 +118,7 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, justifyContent: 'center' },
   progress: { flexDirection: 'row', gap: 6, marginTop: 8, marginBottom: 32 },
   progressBar: { flex: 1, height: 4, borderRadius: 2 },
+  noProgress: { height: 24 },
   title: { color: colours.text },
   body: { color: colours.textMuted, marginTop: 12, marginBottom: 28 },
   muted: { color: colours.textMuted },

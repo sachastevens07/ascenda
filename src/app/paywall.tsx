@@ -184,6 +184,15 @@ function PaywallScreenContent() {
         setLoadState(result.length > 0 ? 'ready' : 'unavailable');
         void fetchIneligibleTrialProducts(result.map((item) => item.product.identifier)).then((ids) => {
           if (isCurrent) setNoTrial(ids);
+          // Dev only: why a trial does or doesn't show (no offer on the product vs this Apple ID already used it).
+          if (__DEV__) {
+            for (const item of result) {
+              console.warn(
+                `[paywall] ${item.product.identifier}: store trial ${getFreeTrialDays(item.product) ?? 'none'} days, ` +
+                  `${ids.has(item.product.identifier) ? 'this Apple ID has already used it' : 'eligible'}`
+              );
+            }
+          }
         });
       })
       .catch(() => {

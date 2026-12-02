@@ -68,6 +68,37 @@ export async function verifyResetCode(email: string, code: string): Promise<void
   if (error) throw error;
 }
 
+/**
+ * Email verification with a code (2 December 2026), for when "Confirm email" is on in Supabase.
+ * - Create account on the log-in screen: signUp sends the "Confirm signup" email.
+ * - Save your plan (anonymous account gets an email): updateUser({ email }) sends the
+ *   "Change email address" email. Both templates must include {{ .Token }}.
+ */
+export async function verifySignupCode(email: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'signup' });
+  if (error) throw error;
+}
+
+export async function verifyNewEmailCode(email: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email_change' });
+  if (error) throw error;
+}
+
+export async function resendNewEmailCode(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({ type: 'email_change', email });
+  if (error) throw error;
+}
+
+/** Plain-English message for a failed code check or resend. */
+export function describeCodeError(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+  if (/rate|seconds|too many/i.test(message)) return 'Please wait a minute before trying again.';
+  if (/expired|invalid|token|otp/i.test(message)) {
+    return 'That code isn’t right or has expired. Check the newest email, or send a new code.';
+  }
+  return 'We couldn’t check that code just now. Please try again.';
+}
+
 export function isAuthCallbackUrl(url: string): boolean {
   const params = paramsFromUrl(url);
   return Boolean(

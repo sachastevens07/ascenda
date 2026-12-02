@@ -448,8 +448,8 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="sign-in" />
-          <Stack.Screen name="check-inbox" />
         </Stack.Protected>
+        <Stack.Screen name="check-inbox" />
         {/* Email links and Forgot password sign her in part-way through, so these screens must not
             disappear when the session appears (2 Dec 2026: that removed the reset screen mid-flow). */}
         <Stack.Screen name="auth" />

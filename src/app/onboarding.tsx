@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { showDialog } from '@/components/Dialog';
 import {
@@ -103,6 +103,7 @@ import {
 import { DEFAULT_REMINDER_TIME, saveReminderPrefs, setDefaultReminderTime } from '@/lib/reminders';
 import { useSubscription } from '@/lib/subscription';
 import { supabase } from '@/lib/supabase';
+import { describeCodeError, resendNewEmailCode, verifyNewEmailCode } from '@/lib/emailAuth';
 
 /** The whole first-run flow, paywall step included (27 November 2026 redesign). */
 const FLOW = ONBOARDING_SCREENS;
@@ -283,6 +284,10 @@ export default function OnboardingScreen() {
   const [accountEmail, setAccountEmail] = useState('');
   const [accountPassword, setAccountPassword] = useState('');
   const [accountNote, setAccountNote] = useState<string | null>(null);
+  /** Save your plan with Confirm email on: the address waiting for its code, and the code typed so far. */
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [verifyCode, setVerifyCode] = useState('');
+  const [verifyInfo, setVerifyInfo] = useState<string | null>(null);
   const awaitingPaywall = useRef(false);
   const restored = useRef(false);
   const [hydrated, setHydrated] = useState(false);
@@ -598,13 +603,23 @@ export default function OnboardingScreen() {
     if (contentScreen.type === 'building') return false;
     if (contentScreen.type === 'obstacles') return draft.obstacles.length > 0;
     if (contentScreen.type === 'save_account') {
+      if (verifyEmail) return /^\d{6,10}$/.test(verifyCode);
       return accountEmail.trim().length > 3 && checkPassword(accountPassword, accountEmail).ok;
     }
     return true;
   }
 
-  /** Turns the anonymous onboarding account into a real one. Same user id, so answers and purchases stay. */
+  /**
+   * Turns the anonymous onboarding account into a real one. Same user id, so answers and purchases stay.
+   * The email goes first; the password is set once the email is hers (Supabase only lets an
+   * anonymous account set a password after its email is confirmed). With Confirm email on, the
+   * screen switches to the code from the "Change email address" email (2 December 2026).
+   */
   async function saveAccount(screenItem: OnboardingScreen) {
+    if (verifyEmail) {
+      await confirmAccountEmail(screenItem, verifyEmail);
+      return;
+    }
     const email = accountEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError(screenText(screenItem, 'error_email'));
@@ -617,9 +632,9 @@ export default function OnboardingScreen() {
     }
     setIsSaving(true);
     setError(null);
-    const { data, error: linkError } = await supabase.auth.updateUser({ email, password: accountPassword });
-    setIsSaving(false);
+    const { data, error: linkError } = await supabase.auth.updateUser({ email });
     if (linkError) {
+      setIsSaving(false);
       const message = linkError.message.toLowerCase();
       setError(
         message.includes('already') || message.includes('registered') || message.includes('exists')
@@ -630,10 +645,70 @@ export default function OnboardingScreen() {
       );
       return;
     }
+    // With Confirm email on, the address waits for the code before it's hers.
+    if (data.user?.new_email && !data.user.email) {
+      setIsSaving(false);
+      setVerifyEmail(email);
+      setVerifyCode('');
+      setVerifyInfo(null);
+      return;
+    }
+    await finishAccount(screenItem);
+  }
+
+  /** Checks the code from the email, then sets her password. */
+  async function confirmAccountEmail(screenItem: OnboardingScreen, email: string) {
+    if (!/^\d{6,10}$/.test(verifyCode)) {
+      setError(screenText(screenItem, 'error_code'));
+      return;
+    }
+    setIsSaving(true);
+    setError(null);
+    setVerifyInfo(null);
+    try {
+      await verifyNewEmailCode(email, verifyCode);
+    } catch (caught) {
+      if (__DEV__) console.warn('[email verify] failed:', caught instanceof Error ? caught.message : caught);
+      setIsSaving(false);
+      setError(describeCodeError(caught));
+      return;
+    }
+    track('email_verified', {});
+    await finishAccount(screenItem);
+  }
+
+  /** Last part of Save your plan: her password, then on to the next screen. */
+  async function finishAccount(screenItem: OnboardingScreen) {
+    setIsSaving(true);
+    const { error: passwordFailure } = await supabase.auth.updateUser({ password: accountPassword });
+    setIsSaving(false);
+    if (passwordFailure) {
+      setError(
+        passwordFailure.message.toLowerCase().includes('password')
+          ? passwordCopy.error
+          : screenText(screenItem, 'error_generic')
+      );
+      return;
+    }
+    setVerifyEmail(null);
+    setVerifyCode('');
     track('account_saved', {});
-    // With email confirmation on, the address is pending until she taps the link.
-    if (data.user?.new_email && !data.user.email) setAccountNote(screenText(screenItem, 'confirm_note'));
     move(1);
+  }
+
+  async function resendAccountCode(screenItem: OnboardingScreen) {
+    if (!verifyEmail) return;
+    setIsSaving(true);
+    setError(null);
+    try {
+      await resendNewEmailCode(verifyEmail);
+      setVerifyCode('');
+      setVerifyInfo(screenText(screenItem, 'resent'));
+    } catch (caught) {
+      setError(describeCodeError(caught));
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   /** "Save your plan" with Apple or Google: linked to the same anonymous user, so nothing is lost. */
@@ -874,6 +949,7 @@ export default function OnboardingScreen() {
     if (contentScreen.type === 'plan_reveal') return contentScreen.button || 'Continue';
     if (contentScreen.type === 'commit') return '';
     if (contentScreen.type === 'paywall') return 'See plans';
+    if (contentScreen.type === 'save_account' && verifyEmail) return screenText(contentScreen, 'verify_button');
     return contentScreen.button || contentScreen.primary_button || 'Continue';
   })();
 
@@ -997,7 +1073,7 @@ export default function OnboardingScreen() {
           : contentScreen?.type === 'consent'
             ? contentScreen.decline_button
             : contentScreen?.type === 'save_account'
-              ? screenText(contentScreen, 'have_account')
+              ? screenText(contentScreen, verifyEmail ? 'change_email' : 'have_account')
               : contentScreen?.type === 'ready'
                 ? screenText(contentScreen, 'secondary')
                 : undefined
@@ -1007,6 +1083,13 @@ export default function OnboardingScreen() {
           ? () => void supabase.auth.signOut()
           : contentScreen?.type === 'ready'
             ? () => void finish(false)
+          : contentScreen?.type === 'save_account' && verifyEmail
+            ? () => {
+                setVerifyEmail(null);
+                setVerifyCode('');
+                setVerifyInfo(null);
+                setError(null);
+              }
           : contentScreen?.type === 'save_account'
             ? () => {
                 const item = contentScreen;
@@ -1573,7 +1656,39 @@ export default function OnboardingScreen() {
         />
       ) : null}
 
-      {contentScreen?.type === 'save_account' ? (
+      {contentScreen?.type === 'save_account' && verifyEmail ? (
+        <>
+          <ScreenHeading
+            eyebrow={screenText(contentScreen, 'verify_eyebrow')}
+            title={screenText(contentScreen, 'verify_title')}
+            body={fillTemplate(screenText(contentScreen, 'verify_body'), { ...vars, email: verifyEmail })}
+          />
+          <AccountField
+            label={screenText(contentScreen, 'code_label')}
+            value={verifyCode}
+            onChange={(value) => setVerifyCode(value.replace(/\D/g, '').slice(0, 10))}
+            placeholder="123456"
+            code
+          />
+          {verifyInfo ? (
+            <AppText variant="bodySm" style={{ color: colours.inkMuted, marginBottom: 8 }}>
+              {verifyInfo}
+            </AppText>
+          ) : null}
+          <Pressable
+            onPress={() => void resendAccountCode(contentScreen)}
+            disabled={isSaving}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
+            <AppText variant="bodyStrong" style={{ color: colours.brand }}>
+              {screenText(contentScreen, 'resend')}
+            </AppText>
+          </Pressable>
+        </>
+      ) : null}
+
+      {contentScreen?.type === 'save_account' && !verifyEmail ? (
         <>
           <ScreenHeading
             eyebrow={contentScreen.eyebrow}

@@ -1,131 +1,108 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, TextInput } from 'react-native';
 
+import { AuthStep, authStepStyles } from '@/components/AuthStep';
 import { AppText } from '@/components/ui';
-import { colours } from '@/constants/theme';
-import { resendSignupEmail } from '@/lib/emailAuth';
+import { colours, useTheme } from '@/constants/theme';
+import { track } from '@/lib/analytics';
+import { describeCodeError, resendSignupEmail, verifySignupCode } from '@/lib/emailAuth';
 
+/**
+ * After "Create account" (or logging in before confirming), with Confirm email on in Supabase.
+ * 2 December 2026: she types the code from the email here instead of tapping a link, so it
+ * works wherever she reads her email. The "Confirm signup" template must include {{ .Token }}.
+ */
 export default function CheckInboxScreen() {
-  const insets = useSafeAreaInsets();
   const { email } = useLocalSearchParams<{ email?: string }>();
   const address = (Array.isArray(email) ? email[0] : email)?.trim() ?? '';
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [messageKind, setMessageKind] = useState<'ok' | 'error'>('ok');
+  const { type } = useTheme();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState<'check' | 'resend' | null>(null);
+  const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+
+  function back() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/sign-in' as Href);
+  }
+
+  async function check() {
+    if (!address) {
+      back();
+      return;
+    }
+    if (!/^\d{6,10}$/.test(code)) {
+      setMessage({ kind: 'error', text: 'Type the code from the email. It’s a row of numbers.' });
+      return;
+    }
+    setBusy('check');
+    setMessage(null);
+    try {
+      await verifySignupCode(address, code);
+      track('email_verified', {});
+      // Signed in now: the root layout takes her to onboarding or Home.
+      router.replace('/' as Href);
+    } catch (error) {
+      if (__DEV__) console.warn('[email verify] failed:', error instanceof Error ? error.message : error);
+      setMessage({ kind: 'error', text: describeCodeError(error) });
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function resend() {
     if (!address) {
-      setMessageKind('error');
-      setMessage('Add your email on the sign-in screen, then we can send another link.');
+      back();
       return;
     }
-    setBusy(true);
+    setBusy('resend');
     setMessage(null);
     try {
       await resendSignupEmail(address);
-      setMessageKind('ok');
-      setMessage('Sent. Check your inbox, and junk if it isn’t there yet.');
+      setCode('');
+      setMessage({ kind: 'info', text: 'We’ve sent a new code. Use the newest email, and check junk if it isn’t there yet.' });
     } catch (error) {
-      setMessageKind('error');
-      setMessage(
-        error instanceof Error && /rate|seconds/i.test(error.message)
-          ? 'Wait a minute, then try again.'
-          : 'We couldn’t send that. Check the address and try again.'
-      );
+      setMessage({ kind: 'error', text: describeCodeError(error) });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   return (
-    <ScrollView
-      style={styles.flex}
-      contentContainerStyle={[
-        styles.container,
-        { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 },
-      ]}>
-      <AppText variant="display" style={styles.title}>Check your inbox</AppText>
-      <AppText variant="body" style={styles.subtitle}>
-        {address
-          ? `We’ve sent a link to ${address}. Open it on this phone to finish creating your account.`
-          : 'We’ve sent a link to your email. Open it on this phone to finish creating your account.'}
-      </AppText>
-      <AppText variant="bodySm" style={styles.hint}>It can take a minute. Have a look in junk if you don’t see it.</AppText>
-
-      {message ? (
-        <AppText variant="bodySm" style={[styles.message, messageKind === 'error' && styles.messageError]}>{message}</AppText>
-      ) : null}
-
-      <Pressable
-        style={({ pressed }) => [styles.button, (pressed || busy) && styles.buttonPressed]}
-        onPress={() => void resend()}
-        disabled={busy}
-        accessibilityRole="button">
-        {busy ? (
-          <ActivityIndicator color={colours.surface} />
-        ) : (
-          <AppText variant="bodyStrong" style={styles.buttonText}>Resend email</AppText>
-        )}
-      </Pressable>
-
-      <Pressable
-        onPress={() => router.replace('/sign-in' as Href)}
-        style={styles.switch}
-        accessibilityRole="button">
-        <AppText variant="bodyStrong" style={styles.switchText}>Use a different email</AppText>
-      </Pressable>
-    </ScrollView>
+    <AuthStep
+      title="Confirm your email"
+      body={`We’ve sent a code to ${address || 'your email'}. Type it here to finish creating your account. You can open the email on any device.`}
+      primaryLabel="Confirm email"
+      onPrimary={() => void check()}
+      busy={busy === 'check'}
+      message={message}
+      onBack={back}
+      footer={
+        <Pressable
+          style={authStepStyles.textButton}
+          onPress={() => void resend()}
+          disabled={busy !== null}
+          accessibilityRole="button">
+          <AppText variant="bodyStrong" style={authStepStyles.textButtonText}>
+            {busy === 'resend' ? 'Sending…' : 'Send a new code'}
+          </AppText>
+        </Pressable>
+      }>
+      <TextInput
+        style={[authStepStyles.input, type.title2, { letterSpacing: 6, textAlign: 'center' }]}
+        value={code}
+        onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 10))}
+        placeholder="Code"
+        placeholderTextColor={colours.textMuted}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="one-time-code"
+        returnKeyType="done"
+        onSubmitEditing={() => void check()}
+        editable={busy === null}
+        autoFocus
+        accessibilityLabel="Code from the email"
+      />
+    </AuthStep>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-    backgroundColor: colours.background,
-  },
-  container: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-  },
-  title: {
-    color: colours.text,
-  },
-  subtitle: {
-    color: colours.textMuted,
-    marginTop: 8,
-  },
-  hint: {
-    color: colours.textMuted,
-    marginTop: 12,
-    marginBottom: 28,
-  },
-  message: {
-    color: colours.text,
-    marginBottom: 16,
-  },
-  messageError: {
-    color: colours.danger,
-  },
-  button: {
-    minHeight: 56,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colours.accent,
-  },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  buttonText: {
-    color: colours.surface,
-  },
-  switch: {
-    alignItems: 'center',
-    paddingVertical: 20,
-  },
-  switchText: {
-    color: colours.accent,
-  },
-});

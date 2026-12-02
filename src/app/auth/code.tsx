@@ -5,16 +5,7 @@ import { Pressable, TextInput } from 'react-native';
 import { AuthStep, authStepStyles } from '@/components/AuthStep';
 import { AppText } from '@/components/ui';
 import { colours, useTheme } from '@/constants/theme';
-import { sendPasswordReset, verifyResetCode } from '@/lib/emailAuth';
-
-function describeCodeError(error: unknown): string {
-  const message = error instanceof Error ? error.message : '';
-  if (/rate|seconds|too many/i.test(message)) return 'Please wait a minute before trying again.';
-  if (/expired|invalid|token|otp/i.test(message)) {
-    return 'That code isn’t right or has expired. Check the newest email, or send a new code.';
-  }
-  return 'We couldn’t check that code just now. Please try again.';
-}
+import { describeCodeError, sendPasswordReset, verifyResetCode } from '@/lib/emailAuth';
 
 /** Forgot password, step 2 of 3: the code from the email. A correct code signs her in for the reset. */
 export default function ResetCodeScreen() {

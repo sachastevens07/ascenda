@@ -392,6 +392,7 @@ export function AccountField({
   placeholder,
   secure,
   email,
+  code,
 }: {
   label: string;
   value: string;
@@ -399,6 +400,8 @@ export function AccountField({
   placeholder?: string;
   secure?: boolean;
   email?: boolean;
+  /** A number code from an email (2 Dec 2026): number pad and iOS code autofill. */
+  code?: boolean;
 }) {
   const { colours, radius } = useTheme();
   return (
@@ -414,9 +417,9 @@ export function AccountField({
         secureTextEntry={secure}
         autoCapitalize="none"
         autoCorrect={false}
-        keyboardType={email ? 'email-address' : 'default'}
-        autoComplete={email ? 'email' : secure ? 'new-password' : 'off'}
-        textContentType={email ? 'emailAddress' : secure ? 'newPassword' : 'none'}
+        keyboardType={email ? 'email-address' : code ? 'number-pad' : 'default'}
+        autoComplete={email ? 'email' : secure ? 'new-password' : code ? 'one-time-code' : 'off'}
+        textContentType={email ? 'emailAddress' : secure ? 'newPassword' : code ? 'oneTimeCode' : 'none'}
         passwordRules={secure ? IOS_PASSWORD_RULES : undefined}
         style={[
           styles.input,

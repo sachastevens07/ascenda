@@ -806,7 +806,17 @@
       "error_generic": "That didn't save. Check your connection and try again.",
       "error_short_password": "Your password needs at least 8 characters, an uppercase and a lowercase letter, and a number.",
       "error_email": "Please enter a valid email address.",
-      "confirm_note": "We've sent you an email to confirm your address. You can carry on now."
+      "confirm_note": "We've sent you an email to confirm your address. You can carry on now.",
+      "verify_eyebrow": "CONFIRM YOUR EMAIL",
+      "verify_title": "Check your email",
+      "verify_body": "We've sent a code to {email}. Type it here to finish saving your plan. You can open the email on any device.",
+      "code_label": "Code from the email",
+      "verify_button": "Confirm email",
+      "resend": "Send a new code",
+      "resent": "We've sent a new code. Use the newest email, and check junk if it isn't there yet.",
+      "change_email": "Use a different email",
+      "error_code": "Type the code from the email. It's a row of numbers.",
+      "_verify_note": "2 Dec 2026: with Confirm email on in Supabase, Save your plan asks for the code from the 'Change email address' email before moving on. With it off, the account saves straight away as before."
     },
     {
       "id": "paywall",
