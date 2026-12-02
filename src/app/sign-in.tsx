@@ -118,6 +118,8 @@ export default function SignInScreen() {
         text: `If there's an Evoluma account for ${trimmedEmail}, we've sent a link to reset your password. Open it on this phone. If you signed up with Apple or Google, use that button instead.`,
       });
     } catch (error) {
+      // Shows Supabase's real reason in the dev server terminal (e.g. SMTP not set up, address not authorised).
+      if (__DEV__) console.warn('[password reset] failed:', error instanceof Error ? error.message : error);
       const text = error instanceof Error && /rate|seconds|too many/i.test(error.message)
         ? 'Please wait a minute before asking for another email.'
         : "We couldn't send the email just now. Please try again.";
