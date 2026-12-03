@@ -163,7 +163,7 @@ ACCOUNT
 Sign-up, email confirmation and password reset use a 6-digit code sent by email and typed into the app. Account deletion: Profile, Privacy, Delete account. Accounts created with Sign in with Apple are disconnected from the Apple ID when deleted.
 
 HEALTH AND SAFETY
-The app gives general fitness guidance only. Users accept a safety disclaimer in onboarding and again before their first session. It does not use HealthKit and does not give medical advice. Two optional health features, a life stage setting (perimenopause or menopause) and a period log, are off by default, need explicit consent, are never shared with third parties, and can be deleted at any time in Profile, Privacy.
+The app gives general fitness guidance only. Users accept a safety disclaimer in onboarding and see a short safety summary before their first session. It does not use HealthKit and does not give medical advice. Two optional health features, a life stage setting (perimenopause or menopause) and a period log, are off by default, need explicit consent, are never shared with third parties, and can be deleted at any time in Profile, Privacy.
 ```
 
 ## App Privacy answers (draft, check against the final build)
