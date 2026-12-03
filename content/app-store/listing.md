@@ -145,19 +145,25 @@ Built by `scripts/build-screenshots.mjs` from raw iPhone screenshots in `store-a
 
 ## App Review notes (for Apple's reviewer)
 ```
-Evoluma is a strength-training app for women aged 16 and over. Users choose an age range at the start of onboarding (under 16 cannot continue). Users who choose 16 or 17 get a protected mode: Evoluma Coach (AI), progress photos, the period log, life stage, calorie and macro numbers, analytics and promotional notifications are all off.
+Evoluma is a strength-training app for women aged 16 and over. Users choose an age range at the start of onboarding; under 16 cannot continue. Users who choose 16 or 17 get a protected mode: Evoluma Coach (AI), progress photos, the period log, life stage, calorie and macro numbers, analytics and promotional notifications are all off.
 
-Demo account: the details in Sign-in information. It has finished onboarding (aged 18 or over). To see all content, tap any routine and start the 7-day free trial on the paywall. In review this uses the sandbox, so there is no charge.
+DEMO ACCOUNT
+Use the details in Sign-in information. The account has finished onboarding (aged 18 or over), so every feature is visible. To log in: on the first screen tap "Already have an account? Log in", then enter the email and password.
 
-Subscription: one entitlement unlocks all content. Annual plan with a 7-day free trial, or monthly. The paywall appears after onboarding and can always be closed. Without a subscription the user can browse the main tabs, see their plan preview, account settings, read-only history and data export; opening any content shows the paywall again. Restore purchases is on the paywall and in Profile, Plan and subscription.
+SUBSCRIPTIONS
+One entitlement unlocks all content. Two auto-renewable subscriptions are submitted with this version: Evoluma Annual (7-day free trial) and Evoluma Monthly (no trial). The paywall appears after onboarding and always has a close button. Without a subscription the user can browse the main tabs, see their plan preview, manage their account, and view their history read-only with data export; opening any content (a routine, session, guide, article or recipe) shows the paywall. To see all content during review, tap any routine and start the free trial; in review this uses the sandbox, so there is no charge. Restore purchases is on the paywall and in Profile, Plan and subscription.
 
-Refer a friend: members can share an invite link or code. A new member enters the code on the paywall ("Have an invite code?"). When the friend starts a paid subscription, the referrer gets 30 extra days of their subscription, up to twice in 12 months. There are no cash rewards.
+REFER A FRIEND
+Members can share an invite link or code. A new member can enter a code on the paywall ("Have an invite code?"). When that friend starts a paid subscription, the referrer gets 30 extra days of their subscription, up to twice in any 12 months. There are no cash rewards.
 
-Evoluma Coach is an AI assistant (Anthropic's Claude API, called only from our server). It is limited to training, the gym, fuelling and the app, labels every answer "AI-generated, not medical advice", and is only available to users aged 18 and over.
+EVOLUMA COACH (AI)
+An in-app assistant using Anthropic's Claude API, called only from our server. It is limited to training, the gym, fuelling and the app, labels every answer "AI-generated, not medical advice", and is only available to users aged 18 and over.
 
-Account deletion: Profile, Privacy, Delete account.
+ACCOUNT
+Sign-up, email confirmation and password reset use a 6-digit code sent by email and typed into the app. Account deletion: Profile, Privacy, Delete account. Accounts created with Sign in with Apple are disconnected from the Apple ID when deleted.
 
-The app gives general fitness guidance only and shows a safety disclaimer that users accept in onboarding. It does not use HealthKit and does not give medical advice. Two optional health features, a life stage setting (perimenopause or menopause) and a period log, are off by default, need explicit consent, are never shared with third parties and can be deleted at any time in Profile, Privacy.
+HEALTH AND SAFETY
+The app gives general fitness guidance only. Users accept a safety disclaimer in onboarding and again before their first session. It does not use HealthKit and does not give medical advice. Two optional health features, a life stage setting (perimenopause or menopause) and a period log, are off by default, need explicit consent, are never shared with third parties, and can be deleted at any time in Profile, Privacy.
 ```
 
 ## App Privacy answers (draft, check against the final build)
