@@ -4,7 +4,7 @@
 // The legal pages come from content/legal/*.json, the same text the app shows, so they never drift apart.
 // Settings (App Store link, prices) live in website/site.config.json. No libraries, no tracking, no cookies.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,6 +77,12 @@ function storeButton(extra = '') {
 // /api/launch-list (website/_worker.js), which stores it in Supabase (supabase/launch_list.sql).
 // It works without JavaScript too; the script below just keeps people on the page.
 const live = Boolean(site.app_store_url);
+const listDays = site.launch_list_trial_days || site.prices.trial_days;
+// Photo for the launch-list section: website/images/launch-list.jpg once it exists (4:5 portrait,
+// both women fully in frame), otherwise the refer photo.
+const launchPhoto = existsSync(join(out, 'images/launch-list.jpg'))
+  ? { src: 'images/launch-list.jpg', w: 1080, h: 1350, alt: 'Two smiling women high-fiving in a bright gym' }
+  : { src: 'images/hero-refer.jpg', w: 1000, h: 750, alt: 'Two women sharing a fist bump in the gym' };
 
 function launchForm({ id, variant = '', source }) {
   return `<form class="signup${variant}" action="/api/launch-list" method="post" data-launch novalidate>
@@ -215,7 +221,7 @@ const index = page({
       </div>` : `<div class="cta-row launch-hero">
         <p class="soon-pill"><span class="dot" aria-hidden="true"></span>Coming soon to iPhone</p>
         ${launchForm({ id: 'email-hero', source: 'website-hero' })}
-        <p class="note">Be first to know when Evoluma launches. One email on launch day, nothing else.</p>
+        <p class="note">Join the launch list and get <b>${listDays} days free</b> instead of ${p.trial_days}. One email on launch day, nothing else.</p>
       </div>`}
       <ul class="ticks">
         <li>Plans with a finish line</li>
@@ -333,23 +339,23 @@ const index = page({
         <p>Answer a few questions and get a plan made for your week, your gym and your goals.</p>
         ${storeButton(' light')}` : `<p class="eyebrow on-plum">The launch list</p>
         <h2>Be one of the first <em>through the door.</em></h2>
-        <p>Evoluma is almost here. Leave your email and we'll tell you the day it lands on the App Store, so you can get your plan and start training that week.</p>
+        <p>Evoluma is almost here. Leave your email and on launch day we'll send you a code for ${listDays} days free, double the usual trial, so you can get your plan and start training that week.</p>
         <ul class="ticks on-plum">
+          <li>${listDays} days free, only for the launch list</li>
           <li>Hear about it before anyone else</li>
           <li>Your plan ready in a few minutes</li>
-          <li>${p.trial_days} days free on the annual plan</li>
         </ul>
         ${launchForm({ id: 'email-launch', variant: ' on-plum', source: 'website-launch' })}
-        <p class="signup-small">One email on launch day, then we delete your address. No newsletter, no spam. See our <a href="privacy.html#launch-list">privacy policy</a>.</p>`}
+        <p class="signup-small">Launch list offer: ${listDays} days free on the annual plan for new subscribers, then ${esc(p.annual)} a year. Cancel before the trial ends and you won't pay. One email on launch day, then we delete your address. No newsletter, no spam. See our <a href="privacy.html#launch-list">privacy policy</a>.</p>`}
       </div>
-      <img src="images/hero-refer.jpg" alt="Two women sharing a fist bump in the gym" width="1000" height="750" loading="lazy">
+      ${live ? `<img src="images/hero-refer.jpg" alt="Two women sharing a fist bump in the gym" width="1000" height="750" loading="lazy">` : `<img src="${launchPhoto.src}" alt="${launchPhoto.alt}" width="${launchPhoto.w}" height="${launchPhoto.h}" loading="lazy">`}
     </div>
   </div>
 </section>${live ? '' : `
 <script>
 (function () {
   var copy = {
-    joined: "You're on the list. We'll email you the day Evoluma launches.",
+    joined: "You're on the list. We'll email you your ${listDays}-day code the day Evoluma launches.",
     invalid: "That email address doesn't look right. Check it and try again.",
     error: "That didn't go through. Please try again in a moment."
   };

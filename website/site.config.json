@@ -4,7 +4,8 @@
     "app_store_url: paste the App Store link once the app is live (App Store Connect, App Information, Apple ID gives https://apps.apple.com/app/id<number>). While it is null, the buttons say 'Coming soon to the App Store' and link nowhere.",
     "Prices must match App Store Connect. Change them here if they change there.",
     "apple_team_id: your 10-character Apple Team ID (developer.apple.com, Account, Membership details). Needed so evoluma.app/r/CODE invite links open the app. While it is null, invite links still open the website invite page.",
-    "supabase_url: the Supabase project URL, used by the launch-list form (POST /api/launch-list in _worker.js). The publishable key is NOT here: add it in Cloudflare as the Worker secret SUPABASE_PUBLISHABLE_KEY. The form shows only while app_store_url is null; once the app is live the buttons go back to Download on the App Store."
+    "supabase_url: the Supabase project URL, used by the launch-list form (POST /api/launch-list in _worker.js). The publishable key is NOT here: add it in Cloudflare as the Worker secret SUPABASE_PUBLISHABLE_KEY. The form shows only while app_store_url is null; once the app is live the buttons go back to Download on the App Store.",
+    "launch_list_trial_days: the free trial promised to the launch list (14 days instead of 7). It's delivered in the launch email as an App Store offer code (custom code LAUNCH14 on the same 2-week free offer as FRIEND14, annual plan, new subscribers). Create the code before sending the email."
   ],
   "site_url": "https://evoluma.app",
   "app_store_url": null,
@@ -15,5 +16,6 @@
     "trial_days": 7
   },
   "apple_team_id": "FDRT86KMVH",
-  "supabase_url": "https://dyifrtatheoqpdhzfkjr.supabase.co"
+  "supabase_url": "https://dyifrtatheoqpdhzfkjr.supabase.co",
+  "launch_list_trial_days": 14
 }
