@@ -28,6 +28,7 @@ with markers(file, tbl, col) as (values
   ('food_f2.sql','recipes',null),
   ('food_f5.sql','shopping_list_items',null),
   ('cardio_w2.sql','cardio_logs',null),
+  ('launch_list.sql','launch_list',null),
   ('cardio_w8.sql','sessions','logged_after'),
   ('weekly_plan.sql','routines','weekly_plan'),
   ('group8_health.sql','health_consents',null),

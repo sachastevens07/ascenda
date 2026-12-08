@@ -6,7 +6,7 @@
     "Keep this in step with the code: every new table, third party or use of data needs a line here. Plain English, UK spelling, no em dashes.",
     "Before launch: fill the operator name and address in terms.json, register with the ICO (data protection fee), turn on 'Discard client IP data' in PostHog, and have a solicitor check the text, the legal bases and the international transfer wording."
   ],
-  "updated": "1 December 2026",
+  "updated": "8 December 2026",
   "title": "Privacy policy",
   "sections": [
     {
@@ -43,6 +43,10 @@
     {
       "heading": "Analytics",
       "body": "To see which parts of Evoluma help people and which don't, the app sends named events, such as finishing onboarding, opening the paywall or completing a session, to PostHog in the EU. Each event is linked to a random account ID and includes your device type and app version. We've set analytics not to work out your location. We don't send health information, photos, Coach messages, notes, your name or your email. You can switch analytics off at any time in Profile, Privacy, Usage analytics. If you're 16 or 17, we don't send any analytics."
+    },
+    {
+      "heading": "Launch list",
+      "body": "If you join the launch list on evoluma.app, we keep your email address so we can email you once, on the day Evoluma launches. We don't use it for anything else or share it, and we delete it after that email. Our legal basis is your consent. To be removed sooner, email {email}."
     },
     {
       "heading": "Who helps us run Evoluma",

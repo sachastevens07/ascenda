@@ -72,6 +72,25 @@ function storeButton(extra = '') {
   return `<span class="btn soon${extra}" aria-disabled="true">${appleIcon}Coming soon to the App Store</span>`;
 }
 
+// Launch list (8 December 2026): while the app isn't on the App Store yet (app_store_url is null),
+// the front page asks for an email instead of showing a disabled store button. The form posts to
+// /api/launch-list (website/_worker.js), which stores it in Supabase (supabase/launch_list.sql).
+// It works without JavaScript too; the script below just keeps people on the page.
+const live = Boolean(site.app_store_url);
+
+function launchForm({ id, variant = '', source }) {
+  return `<form class="signup${variant}" action="/api/launch-list" method="post" data-launch novalidate>
+        <div class="signup-row">
+          <label class="sr" for="${id}">Your email address</label>
+          <input id="${id}" type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="Your email address">
+          <input type="hidden" name="source" value="${source}">
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn" type="submit">Tell me at launch</button>
+        </div>
+        <p class="signup-msg" role="status" aria-live="polite"></p>
+      </form>`;
+}
+
 function page({ file, title, description, body, active }) {
   const canonical = `${site.site_url}/${file === 'index.html' ? '' : file}`;
   const navLink = (href, label, cls = '') =>
@@ -106,7 +125,7 @@ function page({ file, title, description, body, active }) {
       ${navLink('index.html#features', 'Features', 'hide-sm')}
       ${navLink('index.html#pricing', 'Pricing', 'hide-sm')}
       ${navLink('support.html', 'Support')}
-      ${site.app_store_url ? `<a class="btn small" href="${esc(site.app_store_url)}" rel="noopener">Get the app</a>` : ''}
+      ${site.app_store_url ? `<a class="btn small" href="${esc(site.app_store_url)}" rel="noopener">Get the app</a>` : `<a class="btn small hide-xs" href="index.html#launch">Get launch news</a>`}
     </nav>
   </div>
 </header>
@@ -190,10 +209,14 @@ const index = page({
       <p class="eyebrow">Strength training for women</p>
       <h1>Feel at home <em>in the gym.</em></h1>
       <p class="lead">A clear plan for every week, a guide for every machine and progress you can see. Whether it's your first time or you're coming back after a break, Evoluma shows you exactly what to do.</p>
-      <div class="cta-row">
+      ${live ? `<div class="cta-row">
         ${storeButton()}
         <span class="note">${p.trial_days} days free on the annual plan</span>
-      </div>
+      </div>` : `<div class="cta-row launch-hero">
+        <p class="soon-pill"><span class="dot" aria-hidden="true"></span>Coming soon to iPhone</p>
+        ${launchForm({ id: 'email-hero', source: 'website-hero' })}
+        <p class="note">Be first to know when Evoluma launches. One email on launch day, nothing else.</p>
+      </div>`}
       <ul class="ticks">
         <li>Plans with a finish line</li>
         <li>A guide for every exercise</li>
@@ -302,18 +325,68 @@ const index = page({
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" id="launch">
   <div class="wrap">
     <div class="close">
       <div class="txt">
-        <h2>Your next gym session <em>starts here.</em></h2>
+        ${live ? `<h2>Your next gym session <em>starts here.</em></h2>
         <p>Answer a few questions and get a plan made for your week, your gym and your goals.</p>
-        ${storeButton(' light')}
+        ${storeButton(' light')}` : `<p class="eyebrow on-plum">The launch list</p>
+        <h2>Be one of the first <em>through the door.</em></h2>
+        <p>Evoluma is almost here. Leave your email and we'll tell you the day it lands on the App Store, so you can get your plan and start training that week.</p>
+        <ul class="ticks on-plum">
+          <li>Hear about it before anyone else</li>
+          <li>Your plan ready in a few minutes</li>
+          <li>${p.trial_days} days free on the annual plan</li>
+        </ul>
+        ${launchForm({ id: 'email-launch', variant: ' on-plum', source: 'website-launch' })}
+        <p class="signup-small">One email on launch day, then we delete your address. No newsletter, no spam. See our <a href="privacy.html#launch-list">privacy policy</a>.</p>`}
       </div>
       <img src="images/hero-refer.jpg" alt="Two women sharing a fist bump in the gym" width="1000" height="750" loading="lazy">
     </div>
   </div>
-</section>`,
+</section>${live ? '' : `
+<script>
+(function () {
+  var copy = {
+    joined: "You're on the list. We'll email you the day Evoluma launches.",
+    invalid: "That email address doesn't look right. Check it and try again.",
+    error: "That didn't go through. Please try again in a moment."
+  };
+  function show(form, code) {
+    var msg = form.querySelector('.signup-msg');
+    msg.textContent = copy[code] || copy.error;
+    form.classList.toggle('is-done', code === 'joined');
+    form.classList.toggle('is-error', code !== 'joined');
+    if (code === 'joined') { form.querySelector('.signup-row').hidden = true; }
+  }
+  var forms = document.querySelectorAll('[data-launch]');
+  forms.forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[type=email]');
+      var value = input.value.trim();
+      if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(value)) { show(form, 'invalid'); input.focus(); return; }
+      var btn = form.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Adding you...';
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ email: value, source: form.source.value, company: form.company.value })
+      }).then(function (r) { return r.json().catch(function () { return { code: 'error' }; }); })
+        .then(function (d) {
+          if (d.code === 'joined') { forms.forEach(function (f) { show(f, 'joined'); }); }
+          else { show(form, d.code); }
+        })
+        .catch(function () { show(form, 'error'); })
+        .finally(function () { btn.disabled = false; btn.textContent = 'Tell me at launch'; });
+    });
+  });
+  // Without JavaScript the Worker sends people back to /?launch=joined#launch.
+  var code = new URLSearchParams(location.search).get('launch');
+  if (code) forms.forEach(function (f) { if (code === 'joined' || f.closest('#launch')) show(f, code); });
+})();
+</script>`}`,
 });
 
 const faqs = [
