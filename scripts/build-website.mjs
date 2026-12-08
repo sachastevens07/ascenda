@@ -333,7 +333,7 @@ const index = page({
 
 <section class="band" style="padding-top:0" id="launch">
   <div class="wrap">
-    <div class="close">
+    <div class="close${live ? '' : ' launch'}">
       <div class="txt">
         ${live ? `<h2>Your next gym session <em>starts here.</em></h2>
         <p>Answer a few questions and get a plan made for your week, your gym and your goals.</p>

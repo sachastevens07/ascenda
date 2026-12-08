@@ -248,3 +248,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px
 .nav a.btn:hover{color:#fff}
 @media(max-width:420px){.nav .hide-xs{display:none}}
 .signup-row[hidden]{display:none}
+/* Launch list photo: shown whole (4:3) as an inset card, so both women stay in frame */
+.close.launch{align-items:center}
+.close.launch img{width:auto;height:auto;min-height:0;max-width:calc(100% - clamp(24px,4vw,48px));aspect-ratio:4/3;object-fit:cover;object-position:56% 50%;border-radius:20px;margin-right:clamp(24px,4vw,48px);justify-self:end}
+@media(max-width:760px){.close.launch img{max-width:none;width:calc(100% - 40px);max-height:none;margin:0 20px 20px;justify-self:center;border-radius:18px}}
